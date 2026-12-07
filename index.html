@@ -1,0 +1,1164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lights in the Hills</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Cinzel:wght@500;700&display=swap">
+<style>
+[hidden]{display:none !important}
+/* Concept: a night-sky war game. Deep indigo world, warm gold light that grows as you succeed. Parchment cards for the history. */
+:root{color-scheme:dark;--ink:#070a1e;--night:#0b1030;--panel:#10173d;--panel2:#1b2560;--gold:#f4bc4c;--gold2:#ffd98a;--amber:#ff9d3d;--parch:#f1e3c0;--parch2:#e3d0a2;--parch-ink:#2c1f12;--blue:#6aaee8;--crim:#c4324a;--ok:#5fd18a;--bad:#f0707f;--line:rgba(244,188,76,.38);--text:#eef0ff;--muted:#a9b2dc;--f-d:'Cinzel',Georgia,'Times New Roman',serif;--f-b:'Atkinson Hyperlegible',Verdana,system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--ink);color:var(--text);font-family:var(--f-b);font-size:16px;line-height:1.5;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px;overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+#app{position:relative;z-index:1;max-width:1280px;margin:0 auto;min-height:calc(100dvh - 24px);display:flex;flex-direction:column}
+.screen{flex:1;display:flex;flex-direction:column}
+h1,h2,h3{font-family:var(--f-d);font-weight:700;margin:0;letter-spacing:.03em;text-wrap:balance}
+.btn{background:linear-gradient(#2a3680,#1b2560);border:1px solid var(--line);border-radius:10px;padding:10px 18px;font-weight:700;letter-spacing:.02em;transition:transform .12s,box-shadow .12s,filter .12s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 0 18px rgba(244,188,76,.35);filter:brightness(1.12)}
+.btn:active{transform:translateY(1px)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.gold{background:linear-gradient(#ffd98a,#e9a02f);color:#2b1805;border-color:#ffe6ae;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+.btn.small{padding:6px 12px;font-size:.9rem}
+.btn.ghost{background:rgba(10,14,40,.55)}
+/* title */
+#title{align-items:center;justify-content:center;text-align:center;gap:18px;padding:24px 0}
+#title .kick{font-family:var(--f-d);letter-spacing:.35em;color:var(--gold2);font-size:.85rem;text-transform:uppercase}
+#title h1{font-size:clamp(2.4rem,9vw,5.6rem);line-height:1;color:var(--gold2);text-shadow:0 0 28px rgba(244,188,76,.55),0 3px 0 #6a3d0b}
+#title p.lead{max-width:34rem;color:var(--text);margin:0;text-shadow:0 1px 6px #000}
+.menu{display:flex;flex-direction:column;gap:10px;width:min(320px,100%)}
+.foot{font-size:.8rem;color:var(--muted);max-width:36rem;text-shadow:0 1px 4px #000}
+/* map */
+#map{gap:14px;padding:8px 0 20px}
+.maphead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.maphead h2{font-size:clamp(1.4rem,4vw,2.2rem);color:var(--gold2)}
+.mapwrap{position:relative;background:linear-gradient(160deg,rgba(241,227,192,.96),rgba(214,190,140,.96));border-radius:16px;border:2px solid #8c6a2e;box-shadow:0 10px 40px rgba(0,0,0,.55),inset 0 0 70px rgba(120,80,20,.35);color:var(--parch-ink);padding:10px}
+.mapgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;padding:6px}
+.node{position:relative;text-align:left;background:rgba(255,248,226,.55);border:2px solid rgba(110,78,28,.55);border-radius:12px;padding:12px 14px;color:var(--parch-ink);min-height:122px;display:flex;flex-direction:column;gap:4px;transition:transform .12s,box-shadow .12s}
+.node:hover:not([disabled]){transform:translateY(-2px);box-shadow:0 6px 18px rgba(80,50,10,.45)}
+.node[disabled]{opacity:.5;cursor:not-allowed}
+.node .num{font-family:var(--f-d);font-size:.78rem;letter-spacing:.2em;color:#7a4f12}
+.node h3{font-size:1.15rem;color:#3a2610}
+.node .sub{font-size:.9rem}
+.node .date{font-size:.78rem;color:#6b5230}
+.stars{display:flex;gap:3px;margin-top:auto}
+.star{width:18px;height:18px}
+.legend{font-size:.85rem;color:var(--parch-ink);padding:2px 10px 8px}
+/* battle */
+#battle{gap:8px}
+.hud{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:rgba(10,14,40,.82);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.hud .mt{font-family:var(--f-d);font-weight:700;color:var(--gold2);font-size:1.1rem;margin-right:auto}
+.hud .light{display:flex;align-items:center;gap:8px;font-weight:700}
+.lightbar{width:120px;height:12px;border-radius:7px;background:#1a1f48;border:1px solid var(--line);overflow:hidden}
+.lightbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9d3d,#ffe08a);box-shadow:0 0 10px #ffc861}
+.objective{font-size:.92rem;color:var(--gold2)}
+.stagewrap{width:100%;display:flex;justify-content:center}
+.stage{position:relative;width:min(100%,calc((100dvh - 230px)*16/9));min-width:min(100%,320px);aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:2px solid var(--line);box-shadow:0 8px 36px rgba(0,0,0,.6);background:#000}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.toast{position:absolute;left:50%;top:12%;transform:translateX(-50%);background:rgba(10,14,40,.88);border:1px solid var(--gold);border-radius:10px;padding:8px 16px;font-weight:700;color:var(--gold2);text-align:center;max-width:90%;pointer-events:none;opacity:0;transition:opacity .3s}
+.toast.on{opacity:1}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;justify-content:center;background:rgba(10,14,40,.82);border:1px solid var(--line);border-radius:12px;padding:8px}
+.ubtn{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:92px;padding:8px 12px;position:relative;overflow:hidden}
+.ubtn b{font-size:.95rem}
+.ubtn small{color:var(--gold2)}
+.ubtn kbd{position:absolute;top:3px;right:6px;font-size:.65rem;opacity:.7;font-family:var(--f-b)}
+.ubtn .cd{position:absolute;left:0;bottom:0;height:4px;width:0;background:var(--gold)}
+.scrollbtn{background:linear-gradient(#f5e6c0,#d9c08a);color:#2c1f12;border-color:#fff1c8}
+.scrollbtn small{color:#6a4713}
+/* modal */
+.modal{position:fixed;inset:0;z-index:20;background:rgba(3,5,20,.86);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));overflow:auto}
+.card{width:min(680px,100%);max-height:100%;overflow:auto;background:linear-gradient(165deg,var(--parch),var(--parch2));color:var(--parch-ink);border:30px solid #8c6a2e;border-image:url(art/ui-panel.png) 56 fill/30px/0 stretch;background-clip:padding-box;padding:0 6px 2px;box-shadow:0 18px 60px rgba(0,0,0,.7),inset 0 0 60px rgba(120,80,20,.25);animation:rise .28s ease-out}
+@keyframes rise{from{transform:translateY(14px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+.card .kick{font-family:var(--f-d);letter-spacing:.22em;font-size:.75rem;color:#7a4f12;text-transform:uppercase}
+.card h2{font-size:clamp(1.4rem,4vw,2rem);color:#3a2610;margin:2px 0 2px}
+.card .date{font-size:.9rem;color:#6b5230;margin-bottom:10px}
+.card p{margin:0 0 10px;max-width:62ch}
+.card ul{margin:0 0 10px;padding-left:20px}
+.card li{margin-bottom:5px}
+.card h3{font-size:1rem;color:#5a3a12;margin:12px 0 4px}
+.card .goal{background:rgba(120,80,20,.14);border-left:4px solid #b57a1c;padding:8px 12px;border-radius:6px;margin:10px 0}
+.card .src{font-size:.82rem;color:#6b5230;margin-top:8px}
+.card .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:14px}
+.card .btn{color:#fff}
+.card .btn.gold{color:#2b1805}
+.card .btn.alt{background:rgba(120,80,20,.12);border-color:#8c6a2e;color:#3a2610}
+.opts{display:grid;gap:8px;margin:12px 0}
+.opt{text-align:left;background:rgba(255,250,232,.7);border:2px solid #8c6a2e;border-radius:10px;padding:10px 14px;color:var(--parch-ink);font-weight:700;display:flex;gap:10px;align-items:flex-start}
+.opt .k{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:50%;background:#8c6a2e;color:#fff;font-size:.85rem;flex:none}
+.opt:hover:not([disabled]){background:#fff3cc}
+.opt.right{background:#c9efd2;border-color:#2e9a55}
+.opt.wrong{background:#f6cfd3;border-color:#b53648}
+.opt[disabled]{cursor:default}
+.explain{background:rgba(255,250,232,.75);border:1px solid #b9954f;border-radius:10px;padding:10px 14px;margin-top:10px}
+.explain .verdict{font-family:var(--f-d);font-weight:700;font-size:1.05rem}
+.explain .verdict.ok{color:#1f7a42}.explain .verdict.no{color:#a0283a}
+.qmeta{display:flex;justify-content:space-between;gap:10px;font-size:.82rem;color:#6b5230;margin-bottom:6px}
+.big{font-family:var(--f-d);font-size:1.1rem;line-height:1.35;margin:4px 0 8px}
+/* temple + timeline + chanukiah screens */
+.sceneBox{position:relative;width:100%;max-width:1100px;margin:0 auto;aspect-ratio:16/9;border:2px solid var(--line);border-radius:14px;overflow:hidden;background:linear-gradient(#0a0f2e,#1b2560 70%,#37336a);box-shadow:0 8px 36px rgba(0,0,0,.6)}
+.panel{background:rgba(10,14,40,.82);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.step{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.step h2{font-size:1.2rem;color:var(--gold2)}
+.pile{position:absolute;width:12%;aspect-ratio:1.4;transform:translate(-50%,-50%);background:none;border:0;padding:0;transition:opacity .6s,transform .6s}
+.pile svg{width:100%;height:100%;filter:drop-shadow(0 0 8px rgba(160,80,200,.7))}
+.pile.gone{opacity:0;transform:translate(-50%,-90%) scale(.6);pointer-events:none}
+.stone{position:absolute;background:none;border:0;padding:0}
+.jar{position:absolute;width:10%;aspect-ratio:.8;transform:translate(-50%,-50%);background:none;border:0;padding:0}
+.jar svg{width:100%;height:100%}
+.jar.opened{opacity:.55}
+.jar.seal svg{filter:drop-shadow(0 0 14px #ffd98a)}
+.flame{transform-origin:50% 100%;animation:flick .18s infinite alternate}
+@keyframes flick{from{transform:scale(1,1) rotate(-2deg)}to{transform:scale(.92,1.1) rotate(2deg)}}
+.glowc{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.65}}
+.shake{animation:shk .3s}
+@keyframes shk{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.tlgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.tcard{text-align:left;background:linear-gradient(165deg,var(--parch),var(--parch2));color:var(--parch-ink);border:2px solid #8c6a2e;border-radius:10px;padding:10px 12px;min-height:84px}
+.tcard.placed{background:#cfeed6;border-color:#2e9a55}
+.tcard small{color:#6b5230;display:block;margin-top:4px}
+.tlist{counter-reset:t;display:grid;gap:8px;margin-top:10px}
+.slot{min-height:56px;border:2px dashed var(--line);border-radius:10px;padding:8px 12px;display:flex;gap:10px;align-items:center;color:var(--muted)}
+.slot.filled{border-style:solid;background:rgba(95,209,138,.12);color:var(--text)}
+.slot .yr{font-family:var(--f-d);color:var(--gold2);min-width:120px}
+.settings label{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:8px 0;color:var(--parch-ink)}
+.settings input[type=range]{width:55%}
+.filelist{font-size:.82rem;color:#5a4320;margin-top:6px}
+.sr{position:absolute;left:-9999px}
+@media (max-width:560px){.card{border-width:20px;border-image:url(art/ui-panel.png) 56 fill/20px/0 stretch;padding:0 2px}.ubtn{min-width:78px;padding:7px 8px}.lightbar{width:80px}}
+@media (prefers-reduced-motion:reduce){.flame,.glowc{animation:none}.card{animation:none}}
+</style>
+
+<canvas id="bg" aria-hidden="true"></canvas>
+<main id="app">
+
+<section class="screen" id="title">
+  <div class="kick">A history and trivia war game</div>
+  <h1>Lights in the Hills</h1>
+  <p class="lead">Lead the Maccabee revolt from Modi'in to the rededication of the Bais Hamikdash. Fight each battle, answer the Scrolls, and relight the Menorah.</p>
+  <div class="menu">
+    <button class="btn gold" id="bPlay">Begin the Story</button>
+    <button class="btn" id="bMap">Mission Map</button>
+    <button class="btn ghost" id="bSettings">Sound and Settings</button>
+    <button class="btn ghost" id="bAbout">Sources and Credits</button>
+  </div>
+  <p class="foot">Draft for teacher review. All history is drawn from the Talmud, Al HaNissim, Bereishis Rabbah, Josephus and Chabad.org. Dates show the Hebrew year first.</p>
+</section>
+
+<section class="screen" id="map" hidden>
+  <div class="maphead"><h2>The Road to Rededication</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small ghost" id="mapSettings">Settings</button><button class="btn small ghost" id="mapHome">Title</button></div></div>
+  <div class="mapwrap"><div class="mapgrid" id="mapgrid"></div><div class="legend" id="maplegend"></div></div>
+</section>
+
+<section class="screen" id="battle" hidden>
+  <div class="hud">
+    <div class="mt" id="mName">Mission</div>
+    <div class="light"><span>Light</span><div class="lightbar"><i id="lightFill"></i></div><span id="lightNum">0</span></div>
+    <button class="btn small ghost" id="bPause">Pause</button>
+    <button class="btn small ghost" id="bQuit">Map</button>
+  </div>
+  <div class="objective" id="objective"></div>
+  <div class="stagewrap"><div class="stage" id="stage"><canvas id="cv" aria-label="Battlefield" role="img"></canvas><div class="toast" id="toast" role="status"></div></div></div>
+  <div class="controls" id="controls"></div>
+</section>
+
+<section class="screen" id="temple" hidden>
+  <div class="panel step"><h2 id="tTitle">Yerushalayim</h2><div id="tText" style="flex:1;min-width:200px"></div><button class="btn small ghost" id="tQuit">Map</button></div>
+  <div class="sceneBox" id="tScene"></div>
+</section>
+
+<section class="screen" id="epi" hidden>
+  <div class="panel step"><h2>Epilogue: Twenty-Five More Years</h2><div style="flex:1;min-width:200px" id="epiText">Tap the events in the order they happened, earliest first.</div><button class="btn small ghost" id="eQuit">Map</button></div>
+  <div class="tlgrid" id="epiCards"></div>
+  <div class="tlist" id="epiSlots"></div>
+</section>
+
+<section class="screen" id="chan" hidden>
+  <div class="panel step"><h2>Bonus: Light the Chanukiah</h2><div id="cText" style="flex:1;min-width:200px"></div><button class="btn small ghost" id="cQuit">Map</button></div>
+  <div class="panel" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span>Choose a night:</span><span id="cNights" style="display:flex;gap:6px;flex-wrap:wrap"></span></div>
+  <div class="sceneBox" id="cScene"></div>
+</section>
+
+</main>
+<div class="modal" id="modal" hidden></div>
+<script>(function(){"use strict";
+/* ===== CONTENT: story cards, missions, trivia ===== */
+const SRC = {
+  talmud: "Talmud Bavli, Shabbos 21b",
+  alh: "Al HaNissim prayer",
+  mid: "Midrash, Bereishis Rabbah 2:4",
+  jos: "Josephus, Antiquities of the Jews, Book 12",
+  chabad: "Chabad.org history articles"
+};
+
+const PROLOGUE = [
+  { kicker: "Prologue", title: "The Light Grows Dim", date: "3586 (175 BCE)",
+    paras: [
+      "After Alexander the Great, Greek kings ruled the lands around Eretz Yisrael. Their empire brought Greek ideas, games and gods, and some Jews, called Hellenists, began to follow Greek ways.",
+      "In 3586 (175 BCE) a new Seleucid king, Antiochus IV, took the throne. Josephus writes that he plundered Yerushalayim and its Bais Hamikdash.",
+      "The Midrash on the second verse of the Torah says the \"darkness\" hints at Greece, which darkened the eyes of Israel with its decrees."],
+    src: [SRC.jos, SRC.mid, SRC.chabad] },
+  { kicker: "Prologue", title: "A War on the Torah", date: "3594 (167 BCE)",
+    paras: [
+      "The Al HaNissim prayer says the wicked Greek kingdom rose up \"to make them forget Your Torah.\" The decrees banned keeping Shabbos, Rosh Chodesh and bris milah.",
+      "Josephus says the king's men set up an altar in the Temple and offered swine on it, and that the Temple stayed in that condition for three years.",
+      "In the hills of Yehudah, one family decided that the light would not go out."],
+    src: [SRC.alh, SRC.jos, SRC.chabad] }
+];
+
+const MISSIONS = [
+  { id: 1, name: "Modi'in", sub: "The Choice", date: "3594 to 3595 (about 167 to 166 BCE)", type: "escape",
+    sky: ["#1b1f4e", "#7a3b6b", "#f29a52"], scene: "village", moon: false,
+    brief: [
+      "In the town of Modi'in lives Matisyahu, a Kohen, son of Yochanan, with his five sons. A Greek officer arrives and orders the townspeople to offer a sacrifice on a pagan altar.",
+      "Matisyahu refuses, and the situation turns violent. Josephus writes that he called on everyone who was zealous for the laws of their fathers to follow him.",
+      "YOUR GOAL: Hold off the garrison while the family and its followers escape to the hills. Answer Scrolls to earn Light, and spend Light to call up fighters."],
+    goal: "Protect the camp until the escape bar fills.",
+    src: [SRC.alh, SRC.jos, SRC.chabad],
+    real: [
+      "Matisyahu was a Kohen from Modi'in, son of Yochanan, of the family later called the Hasmoneans (Al HaNissim; Josephus).",
+      "Josephus names five sons: Yochanan, Shimon, Yehudah, Elazar and Yonasan.",
+      "Rather than obey the order to sacrifice, Matisyahu and his sons left for the hills and others joined them (Josephus; Chabad.org).",
+      "The call to follow him is paraphrased from Josephus."],
+    simple: "The sources do not describe a battle at Modi'in as a lane fight. The game turns the escape into a defense so you can learn the story.",
+    start: { light: 60, passive: 1.6 }, duration: 42,
+    baseJ: 160,
+    stream: [{ t: 3, every: 6.5, until: 42, types: ["pike", "pike", "archer"] }],
+    pool: ["m1", "pro", "hol"] },
+  { id: 2, name: "The Hills", sub: "Raiders in the Wilderness", date: "3595 (about 166 BCE)", type: "base",
+    sky: ["#070b24", "#14224f", "#2d4a78"], scene: "caves", moon: true,
+    brief: [
+      "In the hills, loyal Jews gather around Matisyahu and then Yehudah. They know the land. The Greeks do not.",
+      "According to Chabad.org, the fighters raided the Greek outposts and tore down pagan altars.",
+      "YOUR GOAL: Destroy the Greek outpost. Fight inside the glowing Ambush Zone for extra strength. New supporters will join you every so often."],
+    goal: "Destroy the Greek outpost.",
+    src: [SRC.chabad, SRC.jos],
+    real: [
+      "More loyal Jews joined Matisyahu in the hills and the band grew (Chabad.org).",
+      "The band raided Greek positions and removed pagan altars (Chabad.org).",
+      "Matisyahu led until his death. Josephus says he named Yehudah as the commander, with Shimon as the adviser."],
+    simple: "The Ambush Zone and the recruit timer are game mechanics. They stand for the Maccabee advantage of knowing the hills.",
+    start: { light: 55, passive: 1.7 }, baseE: 260, baseJ: 150,
+    zone: { x0: 470, x1: 790, mult: 1.5, slow: 0.8, name: "Ambush Zone" },
+    recruits: { every: 13, type: "fighter" },
+    stream: [{ t: 4, every: 8, until: 999, types: ["pike", "archer"] }],
+    pool: ["m2", "pro", "hol"] },
+  { id: 3, name: "Beis Horon", sub: "Apollonius and Seron", date: "3595 to 3596 (about 166 to 165 BCE)", type: "base",
+    sky: ["#1f2a5c", "#b36a7a", "#ffc778"], scene: "pass", moon: false,
+    brief: [
+      "Apollonius, the Greek general in Shomron, marches against Yehudah's band. Josephus says Yehudah killed him and kept his sword.",
+      "Then Seron, the Syrian commander, advances as far as Beis Horon, a village in a narrow pass. Yehudah routs his army.",
+      "YOUR GOAL: Use the narrow pass. The enemy arrives strung out and your fighters hit harder in the Ambush Zone. Defeat Apollonius to win his sword and strengthen your army."],
+    goal: "Defeat Apollonius, then Seron, and break the enemy camp.",
+    src: [SRC.jos, SRC.chabad],
+    real: [
+      "Apollonius, the commander in Shomron, attacked Yehudah. Yehudah killed him and took the sword that he was wearing (Josephus 12.7.1).",
+      "Seron, the Syrian general, came as far as Beis Horon and camped there. Yehudah routed his army and killed Seron (Josephus 12.7.1).",
+      "Yehudah's forces were smaller, and Chabad.org describes how Yehudah's victories gave the people hope."],
+    simple: "Josephus does not describe the battlefield in detail. The pass terrain is the game's way to show how a smaller force can use ground.",
+    start: { light: 55, passive: 1.8 }, baseE: 300, baseJ: 150,
+    zone: { x0: 440, x1: 860, mult: 1.6, slow: 0.75, name: "Ambush Zone" },
+    boss: [{ t: 12, type: "apollonius", name: "Apollonius", reward: "sword" }, { t: 58, type: "seron", name: "Seron" }],
+    stream: [{ t: 5, every: 8.5, until: 999, types: ["pike", "archer", "pike", "cav"] }],
+    pool: ["m3", "pro", "hol"] },
+  { id: 4, name: "Emmaus", sub: "The Night March", date: "3596 (about 165 BCE)", type: "base",
+    sky: ["#04061a", "#0e1840", "#263a6e"], scene: "camp", moon: true, fog: true,
+    brief: [
+      "Lysias, ruling while Antiochus is away, sends Ptolemy, Nicanor and Gorgias to Emmaus. Josephus gives their army as 40,000 foot soldiers and 7,000 horsemen.",
+      "Gorgias takes a picked force to raid Yehudah's camp by night. Josephus writes that Yehudah learned of it, left many fires burning, and marched all night to strike the main camp at dawn.",
+      "YOUR GOAL: Destroy the camp at Emmaus. Use Decoy Fires to send Gorgias after an empty camp. If you wait too long, he will strike your camp instead."],
+    goal: "Use the Decoy Fires, then destroy the camp.",
+    src: [SRC.jos, SRC.chabad],
+    real: [
+      "A large Syrian army under Ptolemy, Nicanor and Gorgias camped at Emmaus. Josephus gives its size as 40,000 foot soldiers and 7,000 horsemen. Historians often treat ancient army numbers with caution.",
+      "Gorgias took 5,000 foot soldiers and 1,000 horsemen to attack by night with Jewish guides (Josephus 12.7.4).",
+      "Yehudah learned of the plan, left many fires burning, and marched all night. At dawn he attacked the camp at Emmaus with about 3,000 poorly armed men (Josephus 12.7.4).",
+      "When Gorgias's men saw their camp burning, they fled."],
+    simple: "The game compresses a night and a morning into one fight. The Decoy Fires button stands for the fires Yehudah left burning.",
+    start: { light: 70, passive: 2.0 }, baseE: 380, baseJ: 150,
+    fires: { cost: 30, deadline: 38, awayFor: 24 },
+    stream: [{ t: 4, every: 6.5, until: 999, types: ["pike", "archer", "cav", "pike"] }],
+    pool: ["m4", "pro", "hol"] },
+  { id: 5, name: "Beis Tzur", sub: "Hold the Line", date: "3597 (about 164 BCE)", type: "hold",
+    sky: ["#26325f", "#8a8fb0", "#f6d9a0"], scene: "fort", moon: false, fog: true,
+    brief: [
+      "The next year, Lysias returns himself. Josephus gives his army as 60,000 chosen foot soldiers and 5,000 horsemen. Yehudah meets him in the hill country near Beis Tzur with about 10,000 men.",
+      "Josephus writes that Yehudah's men killed about 5,000 of the first troops they met. Lysias, alarmed at their desperate fighting, took the rest of his army back to Antioch.",
+      "YOUR GOAL: Hold the line against waves of the heaviest army yet. When the timer ends, Lysias withdraws."],
+    goal: "Hold the line until Lysias withdraws.",
+    src: [SRC.jos, SRC.chabad],
+    real: [
+      "Lysias came with 60,000 chosen foot soldiers and 5,000 horsemen to the hill country of Beis Tzur. Yehudah met him with about 10,000 men (Josephus 12.7.5).",
+      "Josephus says Yehudah's men killed about 5,000 of the first troops they met.",
+      "Alarmed at how fiercely the Jews fought, Lysias took the rest of his army back to Antioch (Josephus 12.7.5)."],
+    simple: "The game shows one long defense instead of a campaign. The survive timer stands for the moment Lysias decided to withdraw.",
+    start: { light: 80, passive: 2.4 }, baseJ: 230, duration: 70, wall: 0.65,
+    stream: [{ t: 3, every: 4.2, until: 70, types: ["pike", "pike", "archer", "cav", "pike"] }],
+    pool: ["m5", "pro", "hol"] }
+];
+
+/* Epilogue timeline (Mission 7): [heb year, BCE, title, text, source] in true order */
+const TIMELINE = [
+  { heb: 3586, bce: 175, title: "Antiochus IV takes the throne", txt: "A new Seleucid king begins to press Greek ways on Yerushalayim.", src: "Josephus, Antiquities 12.5" },
+  { heb: 3594, bce: 167, title: "The Bais Hamikdash is defiled", txt: "The Temple is plundered and its altar is used for idol worship.", src: "Josephus, Antiquities 12.5 and 12.7" },
+  { heb: 3597, bce: 164, title: "Rededication on 25 Kislev", txt: "Yehudah purifies the Temple. The first Chanukah is celebrated for eight days.", src: "Josephus 12.7; Talmud, Shabbos 21b" },
+  { heb: 3601, bce: 160, title: "Yehudah falls in battle", txt: "The struggle continues under his brothers.", src: "Josephus, Antiquities 12.11" },
+  { heb: 3619, bce: 142, title: "Independence under Shimon", txt: "The Jewish state is freed from Syrian rule. The Hasmonean dynasty begins.", src: "Josephus, Antiquities 13; Chabad.org" },
+  { heb: 3698, bce: 63, title: "Rome enters Yerushalayim", txt: "The Roman general Pompey takes the city and Jewish independence ends.", src: "Josephus, Antiquities 14; Chabad.org" }
+];
+
+/* ===== TRIVIA: [tags, difficulty 1-3, question, correct, [wrong x3], explanation, source] ===== */
+const QS = [
+  // background
+  [["pro"], 1, "Which empire's kings tried to spread Greek culture over Eretz Yisrael before the Chanukah war?", "The Seleucid Greek empire", ["The Roman Republic", "The Persian Empire", "The pharaohs of Egypt"], "After Alexander the Great died, his empire split. The Seleucid kings ruled the region that included Yehudah.", SRC.chabad],
+  [["pro"], 1, "Who was the Seleucid king who issued the harsh decrees against the Jews?", "Antiochus IV", ["Alexander the Great", "Ptolemy II", "Cyrus"], "Josephus writes about Antiochus's decrees and his plundering of the Temple.", SRC.jos],
+  [["pro", "src"], 1, "According to the Al HaNissim prayer, what did the wicked Greek kingdom want the Jewish people to forget?", "Your Torah", ["Their homeland", "Their language", "The way to Egypt"], "Al HaNissim says the Greeks rose up \"to make them forget Your Torah and to turn them away from the laws of Your will.\"", SRC.alh],
+  [["pro"], 2, "Jews who adopted Greek culture and gave up Jewish practice were called:", "Hellenists", ["Levites", "Nazirites", "Zealots"], "Hellenists wanted to blend in with Greek society.", SRC.chabad],
+  [["pro"], 1, "Which of these did the Greek decrees forbid?", "Bris milah (circumcision)", ["Farming the land", "Paying taxes", "Owning sheep"], "The decrees banned Shabbos, Rosh Chodesh and bris milah.", SRC.chabad + "; " + SRC.jos],
+  [["pro", "src"], 3, "The Midrash says the \"darkness\" in the second verse of the Torah hints at which kingdom?", "Greece", ["Babylon", "Persia", "Egypt"], "Bereishis Rabbah 2:4 says \"and darkness\" is Greece, which darkened the eyes of Israel with its decrees.", SRC.mid],
+  [["pro"], 2, "According to Josephus, how long was the Temple desecrated before Yehudah restored it?", "Three years", ["One year", "Seven years", "Forty years"], "Josephus says the lamps were lit again exactly three years after the day the Temple's worship was profaned.", SRC.jos],
+  [["pro", "hol"], 1, "In which Hebrew month does Chanukah begin?", "Kislev", ["Tishrei", "Nissan", "Adar"], "Chanukah begins on the 25th of Kislev.", SRC.talmud],
+  // Modi'in
+  [["m1"], 1, "In which town did Matisyahu live?", "Modi'in", ["Yerushalayim", "Chevron", "Be'er Sheva"], "Matisyahu and his sons lived in Modi'in.", SRC.alh + "; " + SRC.jos],
+  [["m1"], 1, "What was Matisyahu's family role?", "They were Kohanim (priests)", ["They were kings", "They were Roman governors", "They were merchants"], "Al HaNissim calls him Matisyahu the Kohen.", SRC.alh],
+  [["m1"], 1, "What is Matisyahu's family known as?", "The Hasmoneans (Chashmonaim)", ["The Seleucids", "The Ptolemies", "The Hellenists"], "Al HaNissim calls them \"the Chashmonai and his sons.\"", SRC.alh],
+  [["m1"], 1, "How many sons did Matisyahu have?", "Five", ["Three", "Seven", "Twelve"], "Josephus lists five: Yochanan, Shimon, Yehudah, Elazar and Yonasan.", SRC.jos],
+  [["m1"], 2, "What did Matisyahu refuse to do when the Greek officer ordered it at Modi'in?", "Offer a sacrifice on the pagan altar", ["Pay a tax", "Open the city gates", "Hand over his sword"], "He refused to take part in idol worship, and then left for the hills.", SRC.jos + "; " + SRC.chabad],
+  [["m1", "m2"], 2, "Which of Matisyahu's sons became the commander of the fighters?", "Yehudah", ["Gorgias", "Lysias", "Apollonius"], "Josephus says Matisyahu named Yehudah as commander and Shimon as adviser.", SRC.jos],
+  // hills
+  [["m2"], 1, "Where did Matisyahu and his followers go to be safe from the Greek soldiers?", "The hills and wilderness", ["Egypt", "Babylon", "Rome"], "They knew the hill country, which helped them raid and escape.", SRC.chabad],
+  [["m2"], 2, "According to Josephus, what did Matisyahu rule about fighting on Shabbos?", "If attacked, they may fight back", ["They must never fight, even to defend themselves", "They may fight only on weekdays", "They should leave Eretz Yisrael"], "After many were killed refusing to defend themselves, Matisyahu taught that if there is necessity, they may fight on Shabbos.", SRC.jos],
+  [["m2"], 3, "Which principle allows defending a life on Shabbos?", "Saving a life overrides Shabbos (pikuach nefesh)", ["Soldiers are not bound by mitzvos", "Shabbos is optional in wartime", "Only a king may decide"], "Pikuach nefesh is learned in the Talmud (Yoma 85b).", "Talmud Bavli, Yoma 85b"],
+  [["m2"], 2, "What did the fighters do to the pagan altars they found?", "Tore them down", ["Built more of them", "Sold them", "Hid them"], "Chabad.org describes the fighters removing the altars.", SRC.chabad],
+  // Beis Horon
+  [["m3"], 1, "Which Greek general did Yehudah defeat and whose sword he kept?", "Apollonius", ["Gorgias", "Lysias", "Antiochus"], "Josephus says Yehudah killed Apollonius and kept the sword he was wearing.", SRC.jos],
+  [["m3"], 2, "Near which village was Seron's army defeated?", "Beis Horon", ["Emmaus", "Beis Tzur", "Eilat"], "Seron camped at Beis Horon, where Yehudah routed him.", SRC.jos],
+  [["m3"], 2, "Why is a narrow mountain pass a good place for a smaller army?", "The enemy is strung out and cannot use its numbers", ["Soldiers cannot hear orders", "It is closer to home", "It is easier to march"], "In a pass, a large army cannot form up and fight all at once.", "Common sense of battle"],
+  [["m3", "m4"], 2, "In Josephus, why did Yehudah keep Apollonius's sword?", "He used it himself", ["He sold it", "He sent it to the king", "He buried it"], "Josephus says he seized the sword and kept it for himself.", SRC.jos],
+  // Emmaus
+  [["m4"], 1, "At Emmaus, how did the Greek army compare in size to Yehudah's?", "Far larger", ["Smaller", "About the same", "It did not attend"], "Josephus gives the Greek army as 40,000 foot soldiers and 7,000 horsemen.", SRC.jos],
+  [["m4"], 2, "About how many foot soldiers does Josephus say the Greeks had at Emmaus?", "Forty thousand", ["Four hundred", "Four thousand", "Four hundred thousand"], "Josephus gives 40,000 foot and 7,000 horsemen. Historians often treat ancient army numbers with caution.", SRC.jos],
+  [["m4"], 3, "How did Yehudah avoid Gorgias's night raid?", "He left fires burning in camp and marched away", ["He hid in a cave", "He surrendered", "He sent a peace message"], "Gorgias found an empty camp, while Yehudah attacked the main camp at dawn.", SRC.jos],
+  [["m4"], 2, "When Gorgias's men saw their main camp burning, what did they do?", "They fled", ["They surrendered peacefully", "They captured Yerushalayim", "They stayed where they were"], "Josephus says they saw the smoke and fled.", SRC.jos],
+  [["m4"], 2, "According to Chabad.org, before going into battle, Yehudah and his men fasted and prayed at which place?", "Mitzpah", ["Shiloh", "Chevron", "Be'er Sheva"], "They prayed before facing the larger army.", SRC.chabad],
+  // Beis Tzur
+  [["m5"], 1, "Which Syrian leader brought an even larger army to Beis Tzur?", "Lysias", ["Gorgias", "Seron", "Nicanor"], "Josephus says Lysias came himself the next year.", SRC.jos],
+  [["m5"], 2, "What did Lysias do after seeing how bravely the Jews fought?", "Withdrew to Antioch", ["Burned Yerushalayim", "Joined Yehudah", "Marched on Egypt"], "Josephus says he was alarmed and took the rest of his army back to Antioch.", SRC.jos],
+  [["m5"], 3, "Josephus says Lysias had about 60,000 foot soldiers. About how many did Yehudah have?", "About 10,000", ["About 1,000", "About 100,000", "About 60,000"], "Josephus gives Yehudah about 10,000 men.", SRC.jos],
+  // Temple (used in Mission 6 and as general pool)
+  [["tem", "hol"], 1, "On what date did Yehudah rededicate the Temple?", "25 Kislev", ["10 Tishrei", "15 Shevat", "14 Adar"], "Josephus says the lamps were lit again on the 25th of Kislev.", SRC.jos],
+  [["tem", "src"], 1, "According to the Talmud, what did the Greeks do to the oils in the Temple?", "They defiled all of them", ["They burned all of them", "They left them pure", "They poured them out"], "The Talmud says: when the Greeks entered the Sanctuary they defiled all the oils.", SRC.talmud],
+  [["tem", "src"], 1, "How many jars of pure oil did the Kohanim find?", "One", ["Three", "Seven", "Twelve"], "They searched and found only one cruse.", SRC.talmud],
+  [["tem", "src"], 2, "What showed that the jar was pure?", "It had the seal of the Kohen Gadol", ["It was made of gold", "It was in the Holy of Holies", "It was marked with a menorah"], "The Talmud says it was sealed with the seal of the Kohen Gadol.", SRC.talmud],
+  [["tem", "hol"], 1, "The oil was enough for one day. For how many days did it burn?", "Eight", ["Two", "Seven", "Ten"], "A miracle happened and they lit from it for eight days.", SRC.talmud],
+  [["tem", "src"], 2, "What name does Josephus give the festival?", "Lights", ["Dedication", "Victory", "Freedom"], "Josephus writes that the festival is called Lights.", SRC.jos],
+  [["tem", "src"], 3, "Josephus offers his own reason for the name \"Lights.\" What is it?", "Liberty beyond our hopes appeared to us", ["The oil burned for eight days", "Torches were lit across the hills", "Candles were lit in every home"], "Josephus does not mention the oil. The Talmud teaches the miracle of the oil.", SRC.jos],
+  [["tem", "src"], 2, "According to Josephus, what new items did Yehudah have made for the Temple?", "A candlestick, a table and a golden altar of incense", ["A throne, a crown and a scepter", "Walls, gates and towers", "A drum, a horn and a banner"], "Josephus lists the candlestick, the table and the golden altar of incense.", SRC.jos],
+  [["tem", "src"], 2, "According to Josephus, what was the new altar made of?", "Uncut stones", ["Gold", "Marble", "Bronze"], "Josephus says Yehudah took down the old altar and built a new one of uncut stones.", SRC.jos],
+  [["tem", "hol"], 1, "How many branches did the Temple Menorah have?", "Seven", ["Four", "Eight", "Nine"], "The Menorah in the Bais Hamikdash had seven branches. The Chanukah menorah has eight, plus the shamash.", SRC.chabad],
+  [["tem", "src"], 2, "What does the Talmud say the Sages established the following year?", "Days of Hallel and thanksgiving", ["A day of fasting", "A pilgrimage to Rome", "A day of mourning"], "They established these days as festival days of Hallel and thanksgiving.", SRC.talmud],
+  [["tem", "hol"], 3, "What does the word \"Chanukah\" mean?", "Dedication", ["Victory", "Light", "Eight"], "It refers to the rededication of the Bais Hamikdash.", SRC.chabad],
+  [["tem"], 2, "What type of oil is used for the Menorah in the Temple?", "Pure olive oil", ["Beeswax", "Animal fat", "Sesame oil"], "The Torah commands pure olive oil for the Menorah.", "Torah, Shemos 27:20"],
+  // Al HaNissim
+  [["alh", "src"], 2, "Al HaNissim says: \"You delivered the many into the hands of the ___.\"", "Few", ["Strong", "Wise", "Rich"], "\"The strong into the hands of the weak, the many into the hands of the few.\"", SRC.alh],
+  [["alh", "src"], 2, "Al HaNissim says: \"You delivered the impure into the hands of the ___.\"", "Pure", ["Kind", "Clever", "Young"], "\"The impure into the hands of the pure.\"", SRC.alh],
+  [["alh", "src"], 3, "According to Al HaNissim, what did the Jewish people do after the victory?", "Purified the Temple, lit lights and established eight days of Chanukah", ["Signed a treaty and paid tribute", "Left Yerushalayim empty", "Crowned a Greek king"], "Your children cleansed Your Temple, purified Your Sanctuary and kindled lights in the courtyards.", SRC.alh],
+  [["alh", "hol"], 2, "Where do we add Al HaNissim on Chanukah?", "In Shemoneh Esrei and Birkas HaMazon", ["Only in Shema", "Only on Shabbos", "Only in Hallel"], "Al HaNissim is added to the Modim blessing and to Birkas HaMazon.", SRC.chabad],
+  // holiday customs
+  [["hol"], 1, "How many nights is Chanukah celebrated?", "Eight", ["Seven", "Nine", "Ten"], "Chanukah lasts eight days.", SRC.talmud],
+  [["hol"], 1, "What is the extra helper candle called?", "The shamash", ["The gelt", "The dreidel", "The sufganiyah"], "The shamash is used to light the others.", SRC.chabad],
+  [["hol"], 1, "How many candles, not counting the shamash, are lit on the fifth night?", "Five", ["Four", "Six", "Eight"], "One candle is added each night.", SRC.chabad],
+  [["hol"], 3, "How many candles in total are lit over all eight nights, not counting the shamash?", "36", ["28", "44", "64"], "1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 = 36. With a shamash each night, it is 44.", SRC.chabad],
+  [["hol"], 2, "Besides the shamash, which candle is lit first each night?", "The newest one", ["The oldest one", "The tallest one", "A random one"], "We add the new candle on the left and light the newest one first.", SRC.chabad],
+  [["hol"], 2, "How do we add the new candle each night?", "To the left of the earlier ones", ["To the right of the earlier ones", "In the middle", "Above the others"], "We place the candles from right to left, so the new candle is on the left.", SRC.chabad],
+  [["hol"], 1, "When do we light the Chanukah menorah?", "At nightfall", ["At noon", "Before sunrise", "At midnight"], "The lights are lit at nightfall, and on Friday before Shabbos candles.", SRC.chabad],
+  [["hol"], 2, "Why do we place the menorah in a window or by the door?", "To publicize the miracle", ["To save oil", "To keep the house warm", "To scare off thieves"], "The Talmud says the mitzvah is to place it where passersby can see it.", SRC.talmud],
+  [["hol"], 2, "How many blessings do we say on the first night?", "Three", ["One", "Two", "Four"], "On the first night we add the blessing of Shehecheyanu.", SRC.chabad],
+  [["hol"], 2, "The letters on a dreidel stand for:", "A great miracle happened there", ["Light the candles tonight", "Oil, wine, wheat and barley", "Peace and freedom for all"], "Nun, Gimmel, Hey, Shin: Nes Gadol Hayah Sham.", SRC.chabad],
+  [["hol"], 3, "In Eretz Yisrael the last letter on the dreidel is a Pey instead of a Shin. What does the message become?", "A great miracle happened here", ["Many miracles happened there", "A great light shone there", "A miracle will happen here"], "Pey stands for Po, which means \"here.\"", SRC.chabad],
+  [["hol"], 1, "Why do we eat foods fried in oil on Chanukah?", "To remember the miracle of the oil", ["To warm up in winter", "To save the oil", "Because the Greeks ate them"], "Latkes and sufganiyos remind us of the oil.", SRC.chabad],
+  [["hol"], 3, "Why do we light an extra candle, the shamash?", "So we can use its light, because the Chanukah lights are not for ordinary use", ["Because it is the most important candle", "To make nine candles", "To remember the ninth night"], "The Chanukah lights are there to publicize the miracle, so we use the shamash for practical light.", SRC.chabad],
+  [["hol"], 1, "Which psalms of praise do we say every day of Chanukah?", "Hallel", ["Selichos", "Eichah", "Megillas Esther"], "The Talmud says the days were established with Hallel and thanksgiving.", SRC.talmud],
+  [["hol"], 2, "Who established the days of Chanukah?", "The Sages (Chazal)", ["Moshe at Sinai", "Antiochus", "The Romans"], "The Talmud says that the next year the Sages established them.", SRC.talmud],
+  // epilogue
+  [["epi"], 2, "Which of Yehudah's brothers led the Jews to independence about 142 BCE?", "Shimon", ["Elazar", "Antiochus", "Nicanor"], "Josephus says Shimon freed the Jews from Syrian rule.", SRC.jos],
+  [["epi"], 3, "Which Roman general took Yerushalayim in 63 BCE?", "Pompey", ["Julius Caesar", "Augustus", "Titus"], "Pompey took Yerushalayim, after which Rome ruled the land.", SRC.jos],
+  [["epi"], 2, "What is the family that ruled after the war called?", "The Hasmonean dynasty", ["The Seleucid dynasty", "The Ptolemaic dynasty", "The Persian dynasty"], "The descendants of Matisyahu ruled as the Hasmonean dynasty.", SRC.chabad]
+];
+
+/* Shabbos decision card (optional, before Mission 2) */
+const DECISION = {
+  kicker: "Optional: A Hard Decision", title: "The Cave on Shabbos", date: "3595 (about 166 BCE)",
+  paras: ["A group hiding in caves is attacked on Shabbos. They refuse to defend themselves, so as not to break Shabbos, and many are killed. Matisyahu and his men must decide what to do next time."],
+  options: [
+    { t: "Refuse to fight on Shabbos, whatever happens.", ok: false, fb: "This was the first group's choice, and it cost many lives. Matisyahu saw that if no one defended themselves, the whole people could be wiped out." },
+    { t: "Fight back if attacked, even on Shabbos.", ok: true, fb: "Josephus writes that Matisyahu and his men decided that if there is necessity, they may fight on Shabbos. This follows the principle that saving a life overrides Shabbos." },
+    { t: "Leave Eretz Yisrael to avoid the problem.", ok: false, fb: "The sources describe no such choice. The fighters stayed in the land and fought for it." }
+  ],
+  src: SRC.jos + "; Talmud Bavli, Yoma 85b; " + SRC.chabad
+};
+
+/* Sound and music file keys the game recognizes */
+const SFX_KEYS = ["sfx-click", "sfx-scroll", "sfx-horn", "sfx-drum", "sfx-clash", "sfx-block", "sfx-arrow", "sfx-march", "sfx-cheer", "sfx-fire", "sfx-correct", "sfx-wrong", "sfx-win", "sfx-lose", "sfx-light", "sfx-oil"];
+const MUSIC_KEYS = ["music-title", "music-briefing", "music-battle", "music-victory", "music-finale"];
+/* ===== UTILITIES ===== */
+const W = 1280, H = 720;
+const $ = (s, r) => (r || document).querySelector(s);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function hex2rgb(h) { h = h.replace('#', ''); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
+function mix(h1, h2, f) { const a = hex2rgb(h1), b = hex2rgb(h2); return `rgb(${Math.round(lerp(a[0], b[0], f))},${Math.round(lerp(a[1], b[1], f))},${Math.round(lerp(a[2], b[2], f))})`; }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function lsGet(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+const SETTINGS = Object.assign({ master: 0.8, music: 0.55, sfx: 0.85, muted: false, reduce: false, teacher: false }, lsGet('lith-settings', {}));
+function saveSettings() { lsSet('lith-settings', SETTINGS); }
+
+/* ===== AUDIO: built-in synthesizer, with optional user files ===== */
+const AU = { ctx: null, master: null, mus: null, sfx: null, noiseBuf: null, buf: {}, raw: {}, cur: null, node: null, want: null, last: {} };
+const ALLKEYS = SFX_KEYS.concat(MUSIC_KEYS);
+function auInit() {
+  if (AU.ctx) { if (AU.ctx.state === 'suspended') AU.ctx.resume(); return; }
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+  try {
+    const c = AU.ctx = new AC();
+    AU.master = c.createGain(); AU.mus = c.createGain(); AU.sfx = c.createGain();
+    AU.mus.connect(AU.master); AU.sfx.connect(AU.master); AU.master.connect(c.destination);
+    applyVolumes();
+    const n = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = n.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    AU.noiseBuf = n;
+    Object.keys(AU.raw).forEach(k => { c.decodeAudioData(AU.raw[k].slice(0)).then(b => { AU.buf[k] = b; }).catch(() => { }); });
+    if (AU.want) { const w = AU.want; AU.cur = null; music(w); }
+  } catch (e) { AU.ctx = null; }
+}
+function applyVolumes() {
+  if (!AU.ctx) return;
+  AU.master.gain.value = SETTINGS.muted ? 0 : SETTINGS.master;
+  AU.mus.gain.value = SETTINGS.music * 0.6; AU.sfx.gain.value = SETTINGS.sfx;
+}
+function tone(f, t0, dur, type, vol, f2, dest) {
+  const c = AU.ctx, o = c.createOscillator(), g = c.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(dest || AU.sfx); o.start(t0); o.stop(t0 + dur + 0.05);
+}
+function noise(t0, dur, vol, type, f1, f2, q, dest) {
+  const c = AU.ctx, s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain();
+  s.buffer = AU.noiseBuf; fl.type = type; fl.frequency.setValueAtTime(f1, t0); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t0 + dur); fl.Q.value = q || 1;
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + Math.min(0.02, dur / 3)); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  s.connect(fl); fl.connect(g); g.connect(dest || AU.sfx); s.start(t0, Math.random()); s.stop(t0 + dur + 0.05);
+}
+const SYN = {
+  click: t => tone(660, t, .07, 'triangle', .2, 880),
+  scroll: t => noise(t, .35, .25, 'bandpass', 2500, 900, .8),
+  horn: t => { const c = AU.ctx, o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter(), lf = c.createOscillator(), lg = c.createGain(); o.type = 'sawtooth'; o2.type = 'square'; o.frequency.setValueAtTime(185, t); o.frequency.exponentialRampToValueAtTime(250, t + .3); o2.frequency.setValueAtTime(92, t); o2.frequency.exponentialRampToValueAtTime(125, t + .3); f.type = 'lowpass'; f.frequency.value = 1100; lf.frequency.value = 6; lg.gain.value = 4; lf.connect(lg); lg.connect(o.frequency); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.32, t + .12); g.gain.setValueAtTime(.32, t + .8); g.gain.exponentialRampToValueAtTime(.0001, t + 1.3); o.connect(f); o2.connect(f); f.connect(g); g.connect(AU.sfx); [o, o2, lf].forEach(x => { x.start(t); x.stop(t + 1.4); }); },
+  drum: t => { tone(140, t, .35, 'sine', .8, 42); noise(t, .08, .3, 'lowpass', 400); },
+  clash: t => { noise(t, .18, .32, 'highpass', 3000, 5000, .6); tone(1800, t, .12, 'square', .07, 1200); tone(2700, t, .1, 'square', .04); },
+  block: t => { tone(120, t, .12, 'square', .22, 70); noise(t, .06, .2, 'lowpass', 700); },
+  arrow: t => noise(t, .22, .2, 'bandpass', 600, 3500, 1.2),
+  march: t => { [0, .18, .36].forEach(d => noise(t + d, .08, .18, 'lowpass', 500)); },
+  cheer: t => noise(t, .9, .16, 'bandpass', 900, 1400, .5),
+  fire: t => { for (let i = 0; i < 6; i++) noise(t + i * .07 + Math.random() * .05, .04, .16, 'highpass', 2000); },
+  correct: t => { [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * .09, .25, 'sine', .22)); },
+  wrong: t => tone(180, t, .35, 'sawtooth', .16, 120),
+  win: t => { [392, 523, 659, 784].forEach((f, i) => tone(f, t + i * .16, .4, 'triangle', .25)); [523, 659, 784].forEach(f => tone(f, t + .7, 1.1, 'triangle', .18)); },
+  lose: t => { [330, 262, 196].forEach((f, i) => tone(f, t + i * .25, .5, 'triangle', .22)); },
+  light: t => { noise(t, .5, .2, 'bandpass', 400, 2500, 1); tone(500, t, .5, 'sine', .14, 1000); },
+  oil: t => { for (let i = 0; i < 6; i++) tone(300 + Math.random() * 200, t + i * .06, .1, 'sine', .12); noise(t, .4, .08, 'lowpass', 600); }
+};
+function sfx(name) {
+  if (!AU.ctx || SETTINGS.muted) return;
+  const now = performance.now(); if (AU.last[name] && now - AU.last[name] < 70) return; AU.last[name] = now;
+  const b = AU.buf['sfx-' + name];
+  if (b) { const s = AU.ctx.createBufferSource(); s.buffer = b; s.connect(AU.sfx); s.start(); return; }
+  if (SYN[name]) SYN[name](AU.ctx.currentTime);
+}
+const MOODS = {
+  title: { bpm: 60, root: 50, sc: [0, 1, 4, 5, 7, 8, 10], mel: .5, perc: 0, drone: 1 },
+  briefing: { bpm: 50, root: 47, sc: [0, 1, 4, 5, 7, 8, 10], mel: .28, perc: 0, drone: 1 },
+  battle: { bpm: 108, root: 50, sc: [0, 1, 4, 5, 7, 8, 10], mel: .65, perc: 1, drone: 1 },
+  victory: { bpm: 96, root: 55, sc: [0, 2, 4, 7, 9], mel: .9, perc: .4, drone: 0 },
+  finale: { bpm: 54, root: 55, sc: [0, 2, 4, 7, 9], mel: .55, perc: 0, drone: 1, bells: 1 }
+};
+const mf = m => 440 * Math.pow(2, (m - 69) / 12);
+function stopMusic() {
+  const n = AU.node; AU.node = null;
+  if (!n) return;
+  try { clearInterval(n.timer); n.out.gain.cancelScheduledValues(AU.ctx.currentTime); n.out.gain.setValueAtTime(n.out.gain.value, AU.ctx.currentTime); n.out.gain.linearRampToValueAtTime(0, AU.ctx.currentTime + 0.8); setTimeout(() => { try { n.stop(); } catch (e) { } }, 900); } catch (e) { }
+}
+function startSynth(name) {
+  const m = MOODS[name] || MOODS.title, c = AU.ctx, step = 60 / m.bpm / 2;
+  const out = c.createGain(); out.gain.setValueAtTime(0.0001, c.currentTime); out.gain.linearRampToValueAtTime(1, c.currentTime + 1.5); out.connect(AU.mus);
+  const oscs = [];
+  if (m.drone) { [1, 1.006].forEach(k => { const o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(); o.type = 'sawtooth'; o.frequency.value = mf(m.root - 12) * k; f.type = 'lowpass'; f.frequency.value = 240; g.gain.value = .07; o.connect(f); f.connect(g); g.connect(out); o.start(); oscs.push(o); }); }
+  let next = c.currentTime + .1, i = 0, deg = 2;
+  const sched = (n, t) => {
+    if (m.perc && n % 2 === 0) { tone(n % 8 === 0 ? 95 : 120, t, .22, 'sine', n % 8 === 0 ? .55 : .3, 50, out); }
+    if (m.perc && (n % 4 === 3)) noise(t, .04, .08, 'highpass', 4000, 4000, 1, out);
+    if (Math.random() < m.mel && n % 2 === 0) {
+      deg = clamp(deg + [-2, -1, -1, 0, 1, 1, 2][Math.floor(Math.random() * 7)], 0, m.sc.length * 2 - 1);
+      const midi = m.root + 12 + m.sc[deg % m.sc.length] + 12 * Math.floor(deg / m.sc.length);
+      tone(mf(midi), t, .9, 'triangle', .16, null, out);
+      if (m.bells) tone(mf(midi + 12), t, 1.4, 'sine', .07, null, out);
+    }
+  };
+  const timer = setInterval(() => { while (next < c.currentTime + .4) { sched(i, next); next += step; i++; } }, 100);
+  AU.node = { out, timer, stop() { oscs.forEach(o => { try { o.stop(); } catch (e) { } }); out.disconnect(); } };
+}
+function music(name) {
+  AU.want = name;
+  if (!AU.ctx || AU.cur === name) return;
+  stopMusic(); AU.cur = name;
+  const b = AU.buf['music-' + name];
+  if (b) {
+    const s = AU.ctx.createBufferSource(), g = AU.ctx.createGain(); s.buffer = b; s.loop = name !== 'victory'; g.gain.setValueAtTime(.0001, AU.ctx.currentTime); g.gain.linearRampToValueAtTime(1, AU.ctx.currentTime + 1.2); s.connect(g); g.connect(AU.mus); s.start();
+    AU.node = { out: g, timer: 0, stop() { try { s.stop(); } catch (e) { } g.disconnect(); } };
+  } else startSynth(name);
+}
+/* IndexedDB: remember loaded audio files on this device */
+function idb() { return new Promise((res, rej) => { try { const r = indexedDB.open('lith-audio', 1); r.onupgradeneeded = () => r.result.createObjectStore('a'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }); }
+async function idbPut(k, v) { try { const d = await idb(); d.transaction('a', 'readwrite').objectStore('a').put(v, k); } catch (e) { } }
+async function idbDel(k) { try { const d = await idb(); d.transaction('a', 'readwrite').objectStore('a').delete(k); } catch (e) { } }
+async function idbLoadAll() { try { const d = await idb(); const st = d.transaction('a').objectStore('a'); const keys = await new Promise(r => { const q = st.getAllKeys(); q.onsuccess = () => r(q.result); q.onerror = () => r([]); }); for (const k of keys) { const v = await new Promise(r => { const q = st.get(k); q.onsuccess = () => r(q.result); q.onerror = () => r(null); }); if (v) AU.raw[k] = v; } if (AU.ctx) Object.keys(AU.raw).forEach(k => AU.ctx.decodeAudioData(AU.raw[k].slice(0)).then(b => { AU.buf[k] = b; }).catch(() => { })); } catch (e) { } }
+async function loadAudioFiles(files) {
+  auInit(); const ok = [], skipped = [], bad = [];
+  for (const f of files) {
+    const key = f.name.toLowerCase().replace(/\.[^.]+$/, '').replace(/[\s_]+/g, '-');
+    if (!ALLKEYS.includes(key)) { skipped.push(f.name); continue; }
+    try { const ab = await f.arrayBuffer(); const b = await AU.ctx.decodeAudioData(ab.slice(0)); AU.buf[key] = b; AU.raw[key] = ab; await idbPut(key, ab); ok.push(key); if (key.startsWith('music-') && AU.cur === key.slice(6)) { AU.cur = null; music(AU.want); } } catch (e) { bad.push(f.name); }
+  }
+  return { ok, skipped, bad };
+}
+
+/* ===== PARTICLES ===== */
+const FX = { parts: [], texts: [], shake: 0, flash: 0 };
+function addPart(p) { if (FX.parts.length > 420) FX.parts.shift(); FX.parts.push(p); }
+function spark(x, y, n, color, spd, add) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, s = (0.3 + Math.random()) * (spd || 120); addPart({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 30, life: 0.5 + Math.random() * 0.5, max: 1, size: 1.5 + Math.random() * 2.2, color: color || '#ffd98a', g: 160, add: add !== false }); } }
+function ember(x, y, n) { if (SETTINGS.reduce) n = Math.ceil(n / 3); for (let i = 0; i < n; i++) addPart({ x: x + (Math.random() - .5) * 26, y, vx: (Math.random() - .5) * 20, vy: -30 - Math.random() * 50, life: 1.5 + Math.random() * 2, max: 3.5, size: 1 + Math.random() * 2, color: Math.random() < .5 ? '#ffb347' : '#ffe08a', g: -6, add: true, wob: Math.random() * 6 }); }
+function ftext(x, y, txt, color) { FX.texts.push({ x, y, txt, color: color || '#ffe08a', life: 1.1 }); }
+function stepFX(dt) {
+  for (let i = FX.parts.length - 1; i >= 0; i--) { const p = FX.parts[i]; p.life -= dt; if (p.life <= 0) { FX.parts.splice(i, 1); continue; } p.vy += (p.g || 0) * dt; p.x += (p.vx + (p.wob ? Math.sin(p.life * 3 + p.wob) * 14 : 0)) * dt; p.y += p.vy * dt; }
+  for (let i = FX.texts.length - 1; i >= 0; i--) { const t = FX.texts[i]; t.life -= dt; t.y -= 34 * dt; if (t.life <= 0) FX.texts.splice(i, 1); }
+  FX.shake = Math.max(0, FX.shake - dt * 14); FX.flash = Math.max(0, FX.flash - dt * 2.5);
+}
+function drawFX(c) {
+  c.save(); c.globalCompositeOperation = 'lighter';
+  for (const p of FX.parts) { const a = clamp(p.life / (p.max || 1), 0, 1); c.globalAlpha = a; c.fillStyle = p.color; c.beginPath(); c.arc(p.x, p.y, p.size, 0, 6.283); c.fill(); }
+  c.restore(); c.globalAlpha = 1;
+  c.save(); c.font = '700 22px "Atkinson Hyperlegible",Verdana,sans-serif'; c.textAlign = 'center';
+  for (const t of FX.texts) { c.globalAlpha = clamp(t.life * 1.6, 0, 1); c.lineWidth = 4; c.strokeStyle = 'rgba(0,0,0,.7)'; c.strokeText(t.txt, t.x, t.y); c.fillStyle = t.color; c.fillText(t.txt, t.x, t.y); }
+  c.restore();
+}
+
+/* ===== SCENE RENDERING (all drawn with code) ===== */
+const STARS = (() => { const r = mulberry(7); return Array.from({ length: 110 }, () => ({ x: r() * W, y: r() * 360, s: .5 + r() * 1.6, p: r() * 6 })); })();
+const RIDGES = {}; function ridge(seed, base, amp) { const k = seed; if (RIDGES[k]) return RIDGES[k]; const r = mulberry(seed), ph = [r() * 6, r() * 6, r() * 6], n = 40; return RIDGES[k] = Array.from({ length: n + 1 }, (_, i) => { const x = i * (W + 200) / n - 100; return [x, base + Math.sin(x * .004 + ph[0]) * amp + Math.sin(x * .011 + ph[1]) * amp * .45 + Math.sin(x * .027 + ph[2]) * amp * .15]; }); }
+function fillRidge(c, pts, dx, color) { c.fillStyle = color; c.beginPath(); c.moveTo(pts[0][0] + dx, H); pts.forEach(p => c.lineTo(p[0] + dx, p[1])); c.lineTo(pts[pts.length - 1][0] + dx, H); c.closePath(); c.fill(); }
+function glow(c, x, y, r, color, a) { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${color},${a})`); g.addColorStop(1, `rgba(${color},0)`); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }
+const SCENEDEF = (() => {
+  const d = { title: { sky: ['#050824', '#141c52', '#2b3578'], scene: 'title', moon: true } };
+  MISSIONS.forEach(m => d[m.id] = m);
+  d.temple = { sky: ['#060a22', '#121c4a', '#2a3b72'], scene: 'temple', moon: true };
+  return d;
+})();
+function tent(c, x, y, w, h, color, dark) { c.fillStyle = color; c.beginPath(); c.moveTo(x - w / 2, y); c.lineTo(x, y - h); c.lineTo(x + w / 2, y); c.closePath(); c.fill(); c.fillStyle = dark; c.beginPath(); c.moveTo(x - w * .1, y); c.lineTo(x, y - h * .55); c.lineTo(x + w * .1, y); c.closePath(); c.fill(); }
+function tree(c, x, y, s, col) { c.fillStyle = col; c.fillRect(x - 3 * s, y - 28 * s, 6 * s, 28 * s); [[-10, -34, 15], [8, -38, 17], [0, -48, 16]].forEach(b => { c.beginPath(); c.arc(x + b[0] * s, y + b[1] * s, b[2] * s, 0, 6.283); c.fill(); }); }
+/* ===== ART (Gemini images, loaded from art/ folder; procedural drawing is the fallback) ===== */
+const ART = { img: {}, used: false, anch: {"fighter": 0.498, "slinger": 0.489, "scout": 0.57, "standard": 0.518, "pike": 0.553, "cav": 0.564, "archer": 0.387, "commander": 0.563, "fighter-a": 0.498, "fighter-b": 0.509, "fighter-block": 0.549, "fighter-swing": 0.494} };
+const BGK = { title: 'bg-title', map: 'bg-map', 1: 'bg-m1', 2: 'bg-m2', 3: 'bg-m3', 4: 'bg-m4', 5: 'bg-m5', temple: 'bg-temple', fin: 'bg-finale' };
+function loadArt() {
+  const names = ['bg-title', 'bg-map', 'bg-m1', 'bg-m2', 'bg-m3', 'bg-m4', 'bg-m5', 'bg-temple', 'bg-finale', 'fighter', 'slinger', 'scout', 'standard', 'pike', 'cav', 'archer', 'commander', 'fighter-a', 'fighter-b', 'fighter-block', 'fighter-swing', 'p-jar', 'p-lamp', 'p-torch', 'p-fire', 'p-shield', 'p-quiver', 'p-scroll', 'p-shofar', 'flame-1', 'flame-2', 'flame-3'];
+  names.forEach(n => { const im = new Image(); im.onload = () => { ART.img[n] = im; }; im.onerror = () => { }; im.src = 'art/' + n + (n.indexOf('bg-') === 0 ? '.jpg' : '.png'); });
+}
+function drawArt(c, key, cam) {
+  const im = ART.img[BGK[key]]; if (!im) { ART.used = false; return false; }
+  const s = 1.06, w = W * s, h = H * s, ox = -(w - W) / 2 - (cam || 0) * (w - W) / 2; c.drawImage(im, ox, -(h - H) / 2, w, h); ART.used = true; return true;
+}
+function artX(f) { return f * W * 1.06 - W * .03; }
+function artY(f) { return f * H * 1.06 - H * .03; }
+const UART = { fighter: { n: 'fighter', h: 96 }, slinger: { n: 'slinger', h: 88 }, scout: { n: 'scout', h: 84 }, pike: { n: 'pike', h: 104 }, archer: { n: 'archer', h: 90 }, cav: { n: 'cav', h: 116 }, apollonius: { n: 'commander', h: 150 }, seron: { n: 'commander', h: 158 }, gorgias: { n: 'cav', h: 150 } };
+function hpBar(c, u, y) { if (u.hp < u.max) { const w = 30 * (u.boss ? 1.5 : 1), x = u.x - w / 2; c.fillStyle = 'rgba(0,0,0,.65)'; c.fillRect(x - 1, y - 1, w + 2, 6); c.fillStyle = u.team === 'J' ? '#6ee09a' : '#ff6b7e'; c.fillRect(x, y, w * clamp(u.hp / u.max, 0, 1), 4); } }
+function drawUnitArt(c, u, t) {
+  const d = UART[u.type]; if (!d) return false; let nm = d.n;
+  if (u.type === 'fighter') { const w = (u.moving && Math.sin(u.ph * 9) < 0) ? 'fighter-b' : 'fighter-a'; nm = u.atk > .35 ? 'fighter-swing' : (u.flash > 0 ? 'fighter-block' : w); }
+  const im = ART.img[nm]; if (!im) return false;
+  const sc = 0.92 + (u.y - 585) / 75 * .14, hh = d.h * sc, ww = im.width * (hh / im.height), ax = ART.anch[nm] || .5, dir = u.team === 'J' ? 1 : -1;
+  const walk = u.moving ? Math.sin(u.ph * 9) : 0, bob = u.moving ? Math.abs(walk) * 3 : 0, lunge = u.atk > 0 ? Math.sin(clamp(u.atk, 0, 1) * Math.PI) * 11 : 0;
+  c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(u.x, u.y + 2, ww * (u.horse ? .3 : .22), 5, 0, 0, 6.283); c.fill();
+  c.save(); c.translate(u.x + dir * lunge, u.y - bob); c.rotate((u.moving ? walk * .035 : 0) + dir * lunge * .008);
+  c.drawImage(im, -ww * ax, -hh, ww, hh);
+  if (u.flash > 0) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = Math.min(.7, u.flash * 1.6); c.drawImage(im, -ww * ax, -hh, ww, hh); }
+  c.restore();
+  hpBar(c, u, u.y - hh - 12);
+  if (u.boss) { c.font = '700 13px "Atkinson Hyperlegible",Verdana,sans-serif'; c.textAlign = 'center'; c.lineWidth = 3; c.strokeStyle = 'rgba(0,0,0,.75)'; c.strokeText(u.name, u.x, u.y - hh - 18); c.fillStyle = '#ffd7de'; c.fillText(u.name, u.x, u.y - hh - 18); }
+  return true;
+}
+function drawScene(c, key, t, o) {
+  o = o || {}; if (drawArt(c, key, o.cam)) return; const def = SCENEDEF[key] || SCENEDEF.title, sky = def.sky, cam = o.cam || 0, lt = o.light == null ? .3 : o.light;
+  const g = c.createLinearGradient(0, 0, 0, 560); g.addColorStop(0, sky[0]); g.addColorStop(.55, sky[1]); g.addColorStop(1, sky[2]); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  const dawn = key === 3 || key === 5 || key === 1;
+  const starA = dawn ? .25 : 1; c.fillStyle = '#fff';
+  STARS.forEach(s => { c.globalAlpha = starA * (.45 + .45 * Math.sin(t * 1.3 + s.p)); c.fillRect(s.x, s.y * (key === 1 ? .6 : 1), s.s, s.s); }); c.globalAlpha = 1;
+  if (def.moon) { glow(c, 1010 - cam * 6, 120, 150, '170,200,255', .35); c.fillStyle = '#e8eeff'; c.beginPath(); c.arc(1010 - cam * 6, 120, 34, 0, 6.283); c.fill(); c.fillStyle = sky[0]; c.globalAlpha = .55; c.beginPath(); c.arc(1022 - cam * 6, 112, 30, 0, 6.283); c.fill(); c.globalAlpha = 1; }
+  if (key === 1 || key === 3 || key === 5) { glow(c, 220, 520, 420, '255,170,90', .35 + lt * .25); }
+  const sk = sky[2];
+  fillRidge(c, ridge(11, 420, 46), -cam * 10, mix(sk, '#05071a', .38));
+  fillRidge(c, ridge(23, 470, 40), -cam * 22, mix(sk, '#05071a', .58));
+  const sc = def.scene;
+  if (sc === 'title') {
+    glow(c, 930, 330, 220 + Math.sin(t * 2) * 12, '255,190,90', .75); c.fillStyle = '#ffe9a8'; c.beginPath(); c.arc(930, 340, 6, 0, 6.283); c.fill();
+    c.save(); c.globalCompositeOperation = 'lighter'; const bg = c.createLinearGradient(930, 340, 930, 0); bg.addColorStop(0, 'rgba(255,200,100,.55)'); bg.addColorStop(1, 'rgba(255,200,100,0)'); c.fillStyle = bg; c.beginPath(); c.moveTo(922, 340); c.lineTo(938, 340); c.lineTo(990, 0); c.lineTo(870, 0); c.closePath(); c.fill(); c.restore();
+  }
+  fillRidge(c, ridge(37, 520, 34), -cam * 36, mix(sk, '#05071a', .76));
+  const dark = mix(sk, '#03040f', .86), lit = '#ffd27a';
+  if (sc === 'village') {
+    const r = mulberry(5); for (let i = 0; i < 9; i++) { const x = 60 + i * 140 + r() * 40 - cam * 30, w = 70 + r() * 30, h = 44 + r() * 26; c.fillStyle = dark; c.fillRect(x, 560 - h, w, h); c.fillRect(x + w * .1, 560 - h - 8, w * .8, 8); c.fillStyle = lit; c.globalAlpha = .75 + .2 * Math.sin(t * 3 + i); c.fillRect(x + w * .3, 560 - h * .65, 9, 12); c.globalAlpha = 1; }
+    for (let i = 0; i < 6; i++) tree(c, 90 + i * 230 - cam * 30, 566, 1.1, dark);
+  } else if (sc === 'caves') {
+    c.fillStyle = dark; c.beginPath(); c.moveTo(0, 560); c.lineTo(0, 190); c.lineTo(150, 260); c.lineTo(250, 220); c.lineTo(330, 560); c.fill(); c.beginPath(); c.moveTo(W, 560); c.lineTo(W, 150); c.lineTo(1120, 240); c.lineTo(1020, 210); c.lineTo(930, 560); c.fill();
+    c.fillStyle = '#02030a'; c.beginPath(); c.ellipse(120, 470, 46, 62, 0, 0, 6.283); c.fill(); c.beginPath(); c.ellipse(1130, 460, 52, 66, 0, 0, 6.283); c.fill();
+    glow(c, 1130, 480, 90 + Math.sin(t * 9) * 6, '255,150,60', .55);
+  } else if (sc === 'pass') {
+    c.fillStyle = dark; c.beginPath(); c.moveTo(0, 0); c.lineTo(330, 0); c.lineTo(250, 140); c.lineTo(290, 300); c.lineTo(220, 560); c.lineTo(0, 560); c.fill(); c.beginPath(); c.moveTo(W, 0); c.lineTo(950, 0); c.lineTo(1030, 150); c.lineTo(990, 320); c.lineTo(1060, 560); c.lineTo(W, 560); c.fill();
+    c.fillStyle = mix(sk, '#03040f', .78); [[260, 150], [300, 300], [1010, 170], [980, 330]].forEach(b => { c.beginPath(); c.arc(b[0], b[1], 22, 0, 6.283); c.fill(); });
+  } else if (sc === 'camp') {
+    for (let i = 0; i < 9; i++) { const x = 760 + i * 58 + (i % 2) * 14, y = 556 - (i % 3) * 14; tent(c, x, y, 70, 56, i % 2 ? '#4a1830' : '#5a1626', '#220a14'); glow(c, x + 10, y - 4, 40 + Math.sin(t * 8 + i) * 4, '255,140,50', .5); }
+    c.fillStyle = dark; for (let i = 0; i < 5; i++) tree(c, 60 + i * 120 - cam * 30, 566, .9, dark);
+  } else if (sc === 'fort') {
+    c.fillStyle = dark; c.fillRect(0, 410, 360, 150); for (let i = 0; i < 9; i++) c.fillRect(i * 40, 396, 24, 16); c.fillRect(230, 300, 90, 260); for (let i = 0; i < 4; i++) c.fillRect(226 + i * 24, 286, 16, 16);
+    c.fillStyle = lit; c.globalAlpha = .7 + .2 * Math.sin(t * 3); c.fillRect(268, 350, 10, 18); c.globalAlpha = 1;
+    for (let i = 0; i < 8; i++) tent(c, 820 + i * 58, 556 - (i % 2) * 12, 70, 52, '#4a1830', '#220a14');
+  } else if (sc === 'temple') {
+    c.fillStyle = dark; for (let i = 0; i < 6; i++) { const x = 250 + i * 150; c.fillRect(x, 190, 40, 380); c.fillRect(x - 8, 180, 56, 14); c.fillRect(x - 8, 560, 56, 10); } c.fillRect(200, 160, 840, 24); for (let i = 0; i < 6; i++) c.fillRect(190 + i * 14, 570 + i * 4, 860 - i * 28, 4);
+  }
+  if (def.fog) { c.save(); for (let i = 0; i < 3; i++) { const fx = ((t * (6 + i * 4) + i * 400) % (W + 600)) - 300; const fg = c.createLinearGradient(0, 440 + i * 40, 0, 600); fg.addColorStop(0, 'rgba(190,200,230,0)'); fg.addColorStop(.6, 'rgba(190,200,230,.13)'); fg.addColorStop(1, 'rgba(190,200,230,0)'); c.fillStyle = fg; c.fillRect(fx - 400, 440 + i * 40, 1000, 170); } c.restore(); }
+  const gg = c.createLinearGradient(0, 560, 0, H); gg.addColorStop(0, mix(sk, '#2a1c10', .6)); gg.addColorStop(.2, '#2b1f15'); gg.addColorStop(1, '#0d0907'); c.fillStyle = gg; c.fillRect(0, 560, W, H - 560);
+  c.fillStyle = 'rgba(255,200,120,.08)'; c.fillRect(0, 560, W, 2);
+  const rr = mulberry(91); c.fillStyle = 'rgba(0,0,0,.28)'; for (let i = 0; i < 50; i++) { c.beginPath(); c.ellipse(rr() * W, 580 + rr() * 130, 3 + rr() * 8, 1.5 + rr() * 2.5, 0, 0, 6.283); c.fill(); }
+}
+function drawForeground(c, key, t, cam) {
+  if (ART.img[BGK[key]]) return;
+  const def = SCENEDEF[key] || SCENEDEF.title; c.fillStyle = '#05060f';
+  const r = mulberry(3);
+  for (let i = 0; i < 7; i++) { const x = i * 220 + r() * 60 - (cam || 0) * 60, w = 40 + r() * 60; c.beginPath(); c.ellipse(x, H + 6, w, 22 + r() * 18, 0, Math.PI, 0); c.fill(); }
+  if (def.scene === 'village' || def.scene === 'caves' || def.scene === 'title') { for (let i = 0; i < 5; i++) { const x = 40 + i * 310 + r() * 60; c.beginPath(); c.moveTo(x, H); for (let k = 0; k < 7; k++) { c.lineTo(x + k * 5 - 12, H - 20 - r() * 24); c.lineTo(x + k * 5 - 9, H); } c.fill(); } }
+}
+/* lighting pass: darkness first, then warm additive glows */
+function drawLight(c, t, light, srcs) {
+  const a = clamp(.62 - .4 * light, .1, .7) * (ART.used ? .5 : 1); c.fillStyle = `rgba(3,5,26,${a})`; c.fillRect(0, 0, W, H);
+  c.save(); c.globalCompositeOperation = 'lighter';
+  srcs.forEach(s => { const fl = SETTINGS.reduce ? 0 : Math.sin(t * 11 + s.x) * 5 + Math.sin(t * 17 + s.y) * 3; glow(c, s.x, s.y, s.r + fl, s.c || '255,170,70', s.a == null ? .5 : s.a); });
+  c.restore();
+}
+/* ===== UNIT DRAWING ===== */
+const UT = {
+  fighter: { name: 'Fighter', hp: 64, atk: 9, range: 30, speed: 50, cd: .9, cost: 20, team: 'J' },
+  slinger: { name: 'Slinger', hp: 32, atk: 7, range: 200, speed: 44, cd: 1.1, cost: 30, team: 'J', ranged: 1 },
+  scout: { name: 'Scout', hp: 38, atk: 7, range: 26, speed: 92, cd: .7, cost: 25, team: 'J', ambush: 1 },
+  pike: { name: 'Pikeman', hp: 90, atk: 8, range: 46, speed: 34, cd: 1.2, team: 'E' },
+  archer: { name: 'Archer', hp: 32, atk: 6, range: 210, speed: 38, cd: 1.3, team: 'E', ranged: 1 },
+  cav: { name: 'Cavalry', hp: 72, atk: 12, range: 30, speed: 92, cd: 1, team: 'E', horse: 1 },
+  apollonius: { name: 'Apollonius', hp: 240, atk: 15, range: 40, speed: 30, cd: 1.1, team: 'E', boss: 1 },
+  seron: { name: 'Seron', hp: 330, atk: 16, range: 40, speed: 30, cd: 1.1, team: 'E', boss: 1 },
+  gorgias: { name: 'Gorgias', hp: 300, atk: 15, range: 42, speed: 52, cd: 1, team: 'E', boss: 1, horse: 1 }
+};
+function drawUnit(c, u, t) {
+  if (drawUnitArt(c, u, t)) return;
+  const sc = (u.boss ? 1.45 : 1) * (0.92 + (u.y - 585) / 75 * .14), dir = u.team === 'J' ? 1 : -1, walk = u.moving ? Math.sin(u.ph * 9) : 0;
+  const body = u.team === 'J' ? '#3f74c4' : '#a8243a', accent = u.team === 'J' ? '#f4bc4c' : '#4b1a66', dk = u.team === 'J' ? '#254a86' : '#6e1424';
+  c.save(); c.translate(u.x, u.y); c.scale(dir * sc, sc);
+  c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(0, 2, u.horse ? 34 : 15, 5, 0, 0, 6.283); c.fill();
+  const lunge = u.atk > 0 ? Math.sin(clamp(u.atk, 0, 1) * Math.PI) * 9 : 0; const bob = u.moving ? Math.abs(walk) * 2 : 0;
+  c.translate(lunge, -bob);
+  if (u.horse) {
+    c.fillStyle = '#6a4222'; c.beginPath(); c.ellipse(0, -26, 30, 13, 0, 0, 6.283); c.fill(); c.beginPath(); c.ellipse(26, -38, 8, 14, -.5, 0, 6.283); c.fill();
+    c.strokeStyle = '#4a2c14'; c.lineWidth = 4; [[-18, walk], [-8, -walk], [12, walk], [22, -walk]].forEach(l => { c.beginPath(); c.moveTo(l[0], -20); c.lineTo(l[0] + l[1] * 7, 0); c.stroke(); });
+    c.fillStyle = body; c.fillRect(-14, -34, 22, 8);
+  }
+  const by = u.horse ? -34 : 0;
+  c.strokeStyle = dk; c.lineWidth = 4.5; c.lineCap = 'round';
+  if (!u.horse) { c.beginPath(); c.moveTo(-4, by - 16); c.lineTo(-4 + walk * 6, by); c.moveTo(4, by - 16); c.lineTo(4 - walk * 6, by); c.stroke(); }
+  c.fillStyle = body; c.beginPath(); c.roundRect(-9, by - 40, 18, 28, 5); c.fill();
+  c.fillStyle = accent; c.fillRect(-9, by - 26, 18, 4);
+  c.fillStyle = '#d9a066'; c.beginPath(); c.arc(0, by - 47, 7.5, 0, 6.283); c.fill();
+  if (u.team === 'E') { c.fillStyle = '#c28a3a'; c.beginPath(); c.arc(0, by - 49, 8.5, Math.PI, 0); c.fill(); c.fillStyle = '#b3263a'; c.fillRect(-1.5, by - 63, 3, 13); if (u.boss) { c.fillStyle = '#4b1a66'; c.fillRect(-3, by - 70, 6, 18); } }
+  else { c.fillStyle = u.type === 'scout' ? '#3d5a2e' : '#f1e3c0'; c.beginPath(); c.arc(0, by - 49, 8, Math.PI * 1.05, Math.PI * 1.95); c.fill(); if (u.type === 'scout') { c.beginPath(); c.moveTo(-9, by - 44); c.lineTo(0, by - 36); c.lineTo(9, by - 44); c.fill(); } }
+  c.strokeStyle = '#3a2410'; c.lineWidth = 3;
+  const t2 = u.type;
+  if (t2 === 'fighter' || t2 === 'scout') { c.beginPath(); c.moveTo(8, by - 30); c.lineTo(8 + 14 + lunge, by - 36 - lunge * .3); c.stroke(); c.strokeStyle = '#dfe6ee'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(14, by - 32); c.lineTo(28 + lunge, by - 38); c.stroke(); }
+  if (t2 === 'fighter') { c.fillStyle = '#d9b050'; c.beginPath(); c.arc(6, by - 26, 9, 0, 6.283); c.fill(); c.strokeStyle = '#7a4f12'; c.lineWidth = 2; c.stroke(); }
+  if (t2 === 'scout') { c.strokeStyle = '#6a4a22'; c.lineWidth = 3; c.beginPath(); c.moveTo(-10, by); c.lineTo(-6, by - 46); c.stroke(); }
+  if (t2 === 'slinger') { c.strokeStyle = '#b38a50'; c.lineWidth = 2; const sw = u.atk > 0 ? u.atk * 6.283 : t * 2; c.beginPath(); c.moveTo(7, by - 34); c.lineTo(7 + Math.cos(sw) * 13, by - 40 + Math.sin(sw) * 13); c.stroke(); c.fillStyle = '#ccc'; c.beginPath(); c.arc(7 + Math.cos(sw) * 13, by - 40 + Math.sin(sw) * 13, 2.5, 0, 6.283); c.fill(); }
+  if (t2 === 'pike' || u.boss && !u.horse) { c.strokeStyle = '#6a4a22'; c.lineWidth = 3; c.beginPath(); c.moveTo(-6, by - 22); c.lineTo(52 + lunge, by - 30); c.stroke(); c.fillStyle = '#cfd6dc'; c.beginPath(); c.moveTo(52 + lunge, by - 34); c.lineTo(62 + lunge, by - 30); c.lineTo(52 + lunge, by - 26); c.fill(); c.fillStyle = '#c9923a'; c.beginPath(); c.arc(5, by - 26, 9, 0, 6.283); c.fill(); }
+  if (t2 === 'archer') { c.strokeStyle = '#6a4a22'; c.lineWidth = 2.5; c.beginPath(); c.arc(14, by - 32, 14, -1.2, 1.2); c.stroke(); c.strokeStyle = '#ddd'; c.lineWidth = 1; c.beginPath(); c.moveTo(14 + Math.cos(-1.2) * 14, by - 32 + Math.sin(-1.2) * 14); c.lineTo(14 + Math.cos(1.2) * 14 - (u.atk > 0 ? 8 : 0), by - 32 + Math.sin(1.2) * 14); c.stroke(); }
+  if (t2 === 'cav' || t2 === 'gorgias') { c.strokeStyle = '#6a4a22'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, by - 26); c.lineTo(40 + lunge, by - 34); c.stroke(); }
+  if (u.boss) { c.strokeStyle = '#6a4a22'; c.lineWidth = 3; c.beginPath(); c.moveTo(-12, by); c.lineTo(-12, by - 82); c.stroke(); c.fillStyle = '#4b1a66'; c.beginPath(); c.moveTo(-12, by - 82); c.lineTo(-34, by - 78); c.lineTo(-30, by - 70); c.lineTo(-12, by - 68); c.fill(); }
+  if (u.flash > 0) { c.globalCompositeOperation = 'lighter'; c.fillStyle = `rgba(255,255,255,${u.flash * 1.4})`; c.beginPath(); c.roundRect(-10, by - 57, 20, 46, 6); c.fill(); }
+  c.restore();
+  if (u.hp < u.max) { const w = 30 * (u.boss ? 1.5 : 1), x = u.x - w / 2, y = u.y - 78 * sc; c.fillStyle = 'rgba(0,0,0,.65)'; c.fillRect(x - 1, y - 1, w + 2, 6); c.fillStyle = u.team === 'J' ? '#6ee09a' : '#ff6b7e'; c.fillRect(x, y, w * clamp(u.hp / u.max, 0, 1), 4); }
+}
+function drawCamp(c, x, team, hp, max, t, label) {
+  const dir = team === 'J' ? 1 : -1; const artC = ART.img.standard && ART.img['p-fire'] && ART.img.commander;
+  if (artC) {
+    const fire = (fx, fh) => { const f = ART.img['p-fire'], h = fh * (1 + .05 * Math.sin(t * 9 + fx)), w = f.width * h / f.height; c.drawImage(f, fx - w / 2, 640 - h, w, h); };
+    if (team === 'J') { const im = ART.img.standard, h = 128, w = im.width * h / im.height; c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(x, 640, 36, 6, 0, 0, 6.283); c.fill(); c.drawImage(im, x - w * (ART.anch.standard || .5), 640 - h, w, h); fire(x + 62, 54); }
+    else { const im = ART.img.commander, h = 170, w = im.width * h / im.height; c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(x, 640, 40, 6, 0, 0, 6.283); c.fill(); c.drawImage(im, x - w * (ART.anch.commander || .5), 640 - h, w, h); fire(x - 66, 58); fire(x + 50, 46); }
+  } else {
+  c.save(); c.translate(x, 566); c.scale(dir, 1);
+  if (team === 'J') { tent(c, 0, 0, 90, 70, '#2f5fa8', '#183060'); tent(c, 56, 4, 70, 52, '#3b73c4', '#1d3d78'); c.fillStyle = '#f4bc4c'; c.fillRect(-2, -108, 4, 38); c.fillStyle = '#f4bc4c'; c.beginPath(); c.moveTo(2, -108); c.lineTo(32, -100 + Math.sin(t * 3) * 3); c.lineTo(2, -90); c.fill(); }
+  else { c.fillStyle = '#2c1a24'; c.fillRect(-30, -120, 60, 120); for (let i = 0; i < 4; i++) c.fillRect(-32 + i * 18, -132, 12, 14); c.fillStyle = '#b3263a'; c.fillRect(-2, -176, 4, 56); c.fillStyle = '#b3263a'; c.beginPath(); c.moveTo(-2, -176); c.lineTo(-36, -166 + Math.sin(t * 3) * 3); c.lineTo(-2, -150); c.fill(); c.fillStyle = '#ffb347'; c.globalAlpha = .7 + .2 * Math.sin(t * 4); c.fillRect(-6, -90, 12, 20); c.globalAlpha = 1; }
+  c.restore();
+  }
+  const w = 130, bx = x - w / 2, by = artC ? (team === 'J' ? 486 : 446) : 392; c.fillStyle = 'rgba(0,0,0,.65)'; c.fillRect(bx - 2, by - 2, w + 4, 12); c.fillStyle = team === 'J' ? '#6ee09a' : '#ff6b7e'; c.fillRect(bx, by, w * clamp(hp / max, 0, 1), 8);
+  c.font = '700 14px "Atkinson Hyperlegible",Verdana,sans-serif'; c.textAlign = 'center'; c.fillStyle = '#fff'; c.lineWidth = 3; c.strokeStyle = 'rgba(0,0,0,.7)'; c.strokeText(label, x, by - 8); c.fillText(label, x, by - 8);
+}
+/* ===== GAME STATE ===== */
+const SAVE = Object.assign({ done: {}, asked: 0, correct: 0, seen: [] }, lsGet('lith-save', {}));
+function persist() { if (SAVE.seen.length > 220) SAVE.seen = SAVE.seen.slice(-120); lsSet('lith-save', SAVE); }
+const G = { mode: 'title', paused: false, modal: false, t: 0, sim: false, tl: 0.15 };
+let B = null, T = null;
+const SCREENS = ['title', 'map', 'battle', 'temple', 'epi', 'chan'];
+function show(name) {
+  G.mode = name; SCREENS.forEach(s => { $('#' + s).hidden = s !== name; });
+  $('#bg').hidden = name === 'battle'; window.scrollTo(0, 0);
+  if (name === 'title' || name === 'map' || name === 'epi' || name === 'chan') music('title');
+}
+
+/* ===== MODALS ===== */
+function showModal(html, setup) {
+  const m = $('#modal'); m.innerHTML = '<div class="card" role="dialog" aria-modal="true">' + html + '</div>'; m.hidden = false; G.modal = true;
+  if (setup) setup(m); const f = m.querySelector('button.gold') || m.querySelector('button'); if (f && !G.sim) f.focus();
+}
+function closeModal() { const m = $('#modal'); m.hidden = true; m.innerHTML = ''; G.modal = false; }
+function cardHTML(c) {
+  return `<div class="kick">${esc(c.kicker || '')}</div><h2>${esc(c.title)}</h2>${c.date ? `<div class="date">${esc(c.date)}</div>` : ''}${(c.paras || []).map(p => `<p>${esc(p)}</p>`).join('')}${c.src ? `<div class="src">Sources: ${esc(Array.isArray(c.src) ? c.src.join('; ') : c.src)}</div>` : ''}`;
+}
+function btnRow(btns) { return '<div class="row">' + btns.map((b, i) => `<button class="btn ${b.cls || ''}" data-b="${i}">${esc(b.t)}</button>`).join('') + '</div>'; }
+function bindRow(btns) { document.querySelectorAll('#modal [data-b]').forEach(el => el.addEventListener('click', () => { sfx('click'); btns[+el.dataset.b].fn(); })); }
+function storyCard(c, btns) { music('briefing'); showModal(cardHTML(c) + btnRow(btns), () => bindRow(btns)); sfx('scroll'); }
+const STARS_SVG = n => '<span class="stars" aria-label="' + n + ' of 3 stars">' + [1, 2, 3].map(i => `<svg class="star" viewBox="0 0 24 24"><path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.7 5.7 21.5l1.6-7.2L2 9.6 9 9z" fill="${i <= n ? '#e9a02f' : 'none'}" stroke="#8c6a2e" stroke-width="1.6"/></svg>`).join('') + '</span>';
+
+/* ===== QUESTIONS ===== */
+const REWARD = [20, 30, 42], DIFF = ['Easy', 'Medium', 'Hard'];
+function pickQ(tags) {
+  const pool = QS.filter(q => q[0].some(t => tags.includes(t)));
+  let fresh = pool.filter(q => !SAVE.seen.includes(q[2]));
+  if (!fresh.length) { SAVE.seen = SAVE.seen.filter(s => !pool.some(q => q[2] === s)); fresh = pool; }
+  const pref = fresh.filter(q => q[0].includes(tags[0]));
+  const arr = (pref.length && Math.random() < .7) ? pref : fresh;
+  const q = arr[Math.floor(Math.random() * arr.length)]; SAVE.seen.push(q[2]); return q;
+}
+function askQuestion(tags, cb, o) {
+  o = o || {}; const q = pickQ(tags), reward = REWARD[q[1] - 1];
+  const opts = [q[3]].concat(q[4]).map(t => ({ t, ok: t === q[3] })).sort(() => Math.random() - .5);
+  const html = `<div class="qmeta"><span>${esc(o.label || 'Scroll Challenge')}</span><span>${DIFF[q[1] - 1]}${o.noReward ? '' : ' | +' + reward + ' Light'}</span></div><div class="big">${esc(q[2])}</div><div class="opts">${opts.map((x, i) => `<button class="opt" data-i="${i}"><span class="k">${'ABCD'[i]}</span><span>${esc(x.t)}</span></button>`).join('')}</div><div id="qx"></div>`;
+  showModal(html, m => {
+    m.querySelectorAll('.opt').forEach(btn => btn.addEventListener('click', () => {
+      if (btn.disabled) return; const ok = opts[+btn.dataset.i].ok;
+      m.querySelectorAll('.opt').forEach((b, i) => { b.disabled = true; if (opts[i].ok) b.classList.add('right'); });
+      if (!ok) btn.classList.add('wrong');
+      SAVE.asked++; if (ok) SAVE.correct++; persist(); sfx(ok ? 'correct' : 'wrong');
+      $('#qx').innerHTML = `<div class="explain"><div class="verdict ${ok ? 'ok' : 'no'}">${ok ? 'Correct!' : 'Not quite.'}</div><div>${esc(q[5])}</div><div class="src">Source: ${esc(q[6])}</div></div><div class="row"><button class="btn gold" id="qgo">Continue</button></div>`;
+      const go = $('#qgo'); go.addEventListener('click', () => { closeModal(); cb({ ok, q, reward }); }); if (!G.sim) go.focus();
+    }));
+  });
+}
+
+/* ===== BATTLE ===== */
+let ctxB = null, dprS = 1;
+function inZone(x) { const z = B.m.zone; return z && x >= z.x0 && x <= z.x1; }
+function toast(msg, ms) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), ms || 2600); }
+function spawn(team, type, o) {
+  o = o || {}; const d = UT[type], m = B.m, hpMul = team === 'E' ? (m.hpMul || 1) : 1;
+  const u = { id: ++B.idc, team, type, hp: d.hp * hpMul, max: d.hp * hpMul, atkV: d.atk, range: d.range, speed: d.speed, cdMax: d.cd, ranged: !!d.ranged, boss: !!d.boss, horse: !!d.horse, name: d.name, x: o.x != null ? o.x : (team === 'J' ? 150 + Math.random() * 30 : 1150 + Math.random() * 30), y: 588 + Math.random() * 68, ph: Math.random() * 6, atk: 0, flash: 0, cd: Math.random() * .6, moving: false, dead: 0, first: type === 'scout' };
+  B.units.push(u); return u;
+}
+function startBattle(m) {
+  B = { m, t: 0, light: m.start.light, passive: m.start.passive, units: [], idc: 0, bj: { hp: m.baseJ, max: m.baseJ, x: 95 }, be: m.baseE ? { hp: m.baseE, max: m.baseE, x: 1185 } : null, streams: m.stream.map(s => Object.assign({ next: s.t, i: 0 }, s)), boss: (m.boss || []).map(b => Object.assign({ done: false, dead: false }, b)), recruitT: m.recruits ? m.recruits.every : 0, deployCd: 0, scrollCd: 0, streak: 0, correct: 0, asked: 0, over: false, dmgBonus: 1, awayT: 0, firesUsed: false, gorgias: false, retreat: false, retreatT: 0, lightLevel: .12, kills: 0, cam: 0, tJ: 0, tE: 0 };
+  G.paused = false; FX.parts.length = 0; FX.texts.length = 0;
+  $('#mName').textContent = `Mission ${m.id}: ${m.name}`; $('#bPause').textContent = 'Pause';
+  const ctl = $('#controls');
+  ctl.innerHTML = ['fighter', 'slinger', 'scout'].map((k, i) => `<button class="btn ubtn" data-u="${k}"><kbd>${i + 1}</kbd><b>${UT[k].name}</b><small>${UT[k].cost} Light</small><span class="cd"></span></button>`).join('')
+    + `<button class="btn ubtn scrollbtn" id="bScroll"><kbd>Q</kbd><img src="art/p-scroll.png" alt="" style="height:22px;display:block;margin:0 auto -2px" onerror="this.remove()"><b>Scroll</b><small>Answer for Light</small><span class="cd"></span></button>`
+    + (m.fires ? `<button class="btn ubtn" id="bFires"><kbd>F</kbd><b>Decoy Fires</b><small>${m.fires.cost} Light</small></button>` : '');
+  show('battle'); music('battle'); sfx('horn'); sfx('drum');
+  const cv = $('#cv'); dprS = Math.min(window.devicePixelRatio || 1, 1.5); cv.width = W * dprS; cv.height = H * dprS; ctxB = cv.getContext('2d');
+  toast(m.goal, 3200); updateHUD();
+}
+function deploy(type) {
+  if (!B || B.over || G.paused || G.modal) return; const d = UT[type];
+  if (B.light < d.cost || B.deployCd > 0) return;
+  if (B.units.filter(u => u.team === 'J' && u.hp > 0).length >= 22) { toast('Your camp is full. Let some fighters fall or win first.'); return; }
+  B.light -= d.cost; B.deployCd = .45; const u = spawn('J', type); spark(u.x, u.y - 20, 8, '#ffd98a', 80); sfx('march'); updateHUD();
+}
+function openScroll() {
+  if (!B || B.over || G.paused || G.modal || B.scrollCd > 0) return;
+  askQuestion(B.m.pool, r => {
+    B.asked++; B.scrollCd = 6;
+    if (r.ok) { B.correct++; B.streak++; let g = r.reward; if (B.streak > 0 && B.streak % 3 === 0) { g += 12; toast('Blessing! Three right in a row: +12 bonus Light', 2200); } B.light += g; ftext(150, 520, '+' + g + ' Light', '#ffe08a'); spark(150, 540, 22, '#ffd98a', 150); sfx('light'); }
+    else { B.streak = 0; }
+    updateHUD();
+  });
+}
+function useFires() {
+  if (!B || B.over || G.paused || G.modal || !B.m.fires || B.firesUsed) return;
+  const f = B.m.fires; if (B.light < f.cost) { toast('You need ' + f.cost + ' Light for the Decoy Fires.'); return; }
+  B.light -= f.cost; B.firesUsed = true; B.awayT = f.awayFor; sfx('fire'); sfx('horn');
+  toast('Gorgias marches out to an empty camp! The Greek camp is weak.', 3200); spark(150, 540, 30, '#ffb347', 160); FX.shake = SETTINGS.reduce ? 0 : 6; updateHUD();
+}
+function stepBattle(dt) {
+  const b = B; if (!b || b.over) return; const m = b.m; b.t += dt; b.light += b.passive * dt; b.deployCd = Math.max(0, b.deployCd - dt); b.scrollCd = Math.max(0, b.scrollCd - dt);
+  if (b.awayT > 0) b.awayT -= dt;
+  // enemy streams
+  b.streams.forEach(s => { if (b.t >= s.next) { if (b.awayT <= 0 && b.t <= s.until && !b.retreat && b.units.filter(u => u.team === 'E' && u.hp > 0).length < 40) { const ty = s.types[s.i % s.types.length]; s.i++; spawn('E', ty); if (s.i % 4 === 1) sfx('march'); } s.next += s.every * (m.id === 5 ? Math.max(.6, 1 - b.t / 140) : 1); } });
+  b.boss.forEach(bo => { if (!bo.done && b.t >= bo.t) { bo.done = true; bo.unit = spawn('E', bo.type); toast(bo.name + ' arrives!', 2600); sfx('horn'); sfx('drum'); FX.shake = SETTINGS.reduce ? 0 : 5; } });
+  if (m.recruits) { b.recruitT -= dt; if (b.recruitT <= 0) { b.recruitT = m.recruits.every; const u = spawn('J', m.recruits.type, { x: 160 }); ftext(u.x, u.y - 70, 'A loyal Jew joins!', '#9ad7ff'); sfx('cheer'); } }
+  if (m.fires && !b.firesUsed && !b.gorgias && b.t >= m.fires.deadline) { b.gorgias = true; spawn('E', 'gorgias', { x: 640 }); for (let i = 0; i < 3; i++) spawn('E', 'cav', { x: 620 + i * 20 }); toast('Gorgias strikes your camp from the hills!', 3000); sfx('horn'); FX.shake = SETTINGS.reduce ? 0 : 6; }
+  if (m.duration && b.t >= m.duration && !b.retreat) { b.retreat = true; b.retreatT = 0; if (m.type === 'hold') { toast('Lysias sees your resolve. The Greek army withdraws!', 3500); sfx('horn'); } else { toast('The family reaches the hills!', 3000); sfx('cheer'); } }
+  if (b.retreat) { b.retreatT += dt; if (b.retreatT > (m.type === 'hold' ? 4.5 : 1.2)) return endBattle(true); }
+  // units
+  const U = b.units, J = U.filter(u => u.team === 'J' && u.hp > 0), E = U.filter(u => u.team === 'E' && u.hp > 0);
+  for (const u of U) {
+    if (u.hp <= 0) { u.dead += dt; continue; }
+    u.cd -= dt; u.atk = Math.max(0, u.atk - dt * 2.2); u.flash = Math.max(0, u.flash - dt * 5); u.moving = false;
+    if (b.retreat && u.team === 'E') { u.x += u.speed * 1.7 * dt; u.moving = true; u.ph += dt; continue; }
+    const foes = u.team === 'J' ? E : J; let tgt = null, bd = 1e9;
+    for (const f of foes) { if (f.hp <= 0) continue; const d = Math.abs(f.x - u.x); if (d < bd) { bd = d; tgt = f; } }
+    let atkBase = false;
+    if (u.team === 'J' && b.be && b.be.x - u.x <= u.range + 24) atkBase = true;
+    if (u.team === 'E' && u.x - b.bj.x <= u.range + 24) atkBase = true;
+    if (tgt && bd <= u.range) atkBase = false;
+    const canHit = (tgt && bd <= u.range) || atkBase;
+    if (canHit) {
+      if (u.cd <= 0) {
+        u.cd = u.cdMax * (.9 + Math.random() * .2); u.atk = 1;
+        let dmg = u.atkV;
+        if (u.team === 'J') { dmg *= b.dmgBonus; if (m.zone && inZone(u.x)) dmg *= m.zone.mult; if (u.first) { dmg *= 2; u.first = false; ftext(u.x, u.y - 70, 'Ambush!', '#9ad7ff'); } }
+        if (atkBase) {
+          if (u.team === 'J') { let mult = b.awayT > 0 ? 2 : 1; b.be.hp -= dmg * mult; if (b.m.boss && b.be.hp < 1 && !b.boss.every(x => x.dead)) b.be.hp = 1; spark(b.be.x - 20, 520, 3, '#ffb347', 90); }
+          else { b.bj.hp -= dmg * (m.wall || 1); spark(b.bj.x + 30, 520, 3, '#ff8a7a', 90); if (b.bj.hp <= 0) { return endBattle(false); } }
+          sfx(u.ranged ? 'arrow' : 'clash');
+        } else {
+          tgt.hp -= dmg; tgt.flash = .3; spark(tgt.x, tgt.y - 30, 4, '#ffe9b0', 110); sfx(u.ranged ? 'arrow' : (Math.random() < .3 ? 'block' : 'clash'));
+          if (u.ranged) for (let k = 1; k <= 4; k++) addPart({ x: lerp(u.x, tgt.x, k / 5), y: lerp(u.y - 34, tgt.y - 30, k / 5), vx: 0, vy: 0, life: .18, max: .18, size: 2, color: '#fff2c0', g: 0, add: true });
+          if (tgt.hp <= 0) {
+            tgt.dead = .001; spark(tgt.x, tgt.y - 24, 14, tgt.team === 'E' ? '#ff9aa6' : '#9ad7ff', 130);
+            if (tgt.team === 'E') { b.kills++; b.light += 3; ftext(tgt.x, tgt.y - 60, '+3', '#ffe08a'); b.boss.forEach(bo => { if (bo.unit === tgt) { bo.dead = true; toast(bo.name + ' is defeated!', 2600); sfx('cheer'); if (bo.reward === 'sword') { b.dmgBonus = 1.15; setTimeout(() => toast('Yehudah takes the sword of Apollonius. Your fighters strike harder!', 3200), 2700); } } }); }
+            if (tgt.boss) FX.shake = SETTINGS.reduce ? 0 : 5;
+          }
+        }
+      }
+    } else {
+      let sp = u.speed; if (u.team === 'E' && m.zone && inZone(u.x)) sp *= m.zone.slow;
+      u.x += (u.team === 'J' ? 1 : -1) * sp * dt; u.x = clamp(u.x, 60, 1240); u.moving = true; u.ph += dt;
+    }
+  }
+  // base turrets
+  b.tJ -= dt; if (b.tJ <= 0 && E.length) { b.tJ = 1.5; const t = E.filter(e => e.hp > 0).sort((a, c) => a.x - c.x)[0]; if (t && t.x - b.bj.x < 230) { t.hp -= 6; t.flash = .25; spark(t.x, t.y - 30, 3, '#ffe9b0', 90); sfx('arrow'); if (t.hp <= 0) { t.dead = .001; b.kills++; b.light += 3; } } }
+  if (b.be) { b.tE -= dt; if (b.tE <= 0) { b.tE = 1.8; const t = J.filter(e => e.hp > 0).sort((a, c) => c.x - a.x)[0]; if (t && b.be.x - t.x < 210 && b.awayT <= 0) { t.hp -= 5; t.flash = .25; if (t.hp <= 0) t.dead = .001; } } }
+  b.units = U.filter(u => u.hp > 0 || u.dead < .6);
+  // win/lose
+  if (b.be && b.be.hp <= 0) return endBattle(true);
+  if (b.bj.hp <= 0) return endBattle(false);
+  // light level
+  const prog = b.be ? 1 - b.be.hp / b.be.max : (m.duration ? Math.min(1, b.t / m.duration) : 0);
+  b.lightLevel = lerp(b.lightLevel, clamp(.12 + .66 * prog + Math.min(.12, b.streak * .04), 0, .95), dt * 1.2);
+  const fj = J.length ? Math.max.apply(null, J.map(u => u.x)) : 300; b.cam = lerp(b.cam, clamp((fj - 640) / 640, -1, 1), dt * .8);
+  if (!SETTINGS.reduce || Math.random() < .2) { if (Math.random() < dt * 12) ember(95 + Math.random() * 40, 556, 1); if (b.be && Math.random() < dt * 5) ember(b.be.x - 6, 520, 1); }
+}
+function endBattle(win) {
+  const b = B; if (!b || b.over) return; b.over = true; const m = b.m;
+  const accNum = b.asked >= 3 ? b.correct / b.asked : 0;
+  let stars = 0; if (win) { stars = 1; if (b.bj.hp / b.bj.max >= .55) stars++; if (accNum >= .66) stars++; if (stars < 3 && b.asked >= 3 && b.bj.hp / b.bj.max >= .85) stars = Math.max(stars, 2); }
+  if (win) { SAVE.done[m.id] = Math.max(SAVE.done[m.id] || 0, stars); persist(); }
+  if (G.sim) { b.result = win ? 'win' : 'lose'; b.stars = stars; return; }
+  sfx(win ? 'win' : 'lose'); music(win ? 'victory' : 'briefing');
+  setTimeout(() => {
+    if (win) {
+      const next = m.id < 5 ? m.id + 1 : 6, nb = m.id < 5 ? 'Next: Mission ' + next : 'Next: Yerushalayim';
+      const btns = [{ t: 'Replay', cls: 'alt', fn: () => { closeModal(); startBattle(m); } }, { t: 'Map', cls: 'alt', fn: () => { closeModal(); openMap(); } }, { t: nb, cls: 'gold', fn: () => { closeModal(); startMission(next); } }];
+      showModal(`<div class="kick">Mission ${m.id} complete</div><h2>${esc(m.name)}: What Really Happened</h2><div class="date">${STARS_SVG(stars)} &nbsp; ${b.correct} of ${b.asked} Scrolls right</div><ul>${m.real.map(x => `<li>${esc(x)}</li>`).join('')}</ul><h3>What the game simplified</h3><p>${esc(m.simple)}</p><div class="src">Sources: ${esc(m.src.join('; '))}</div>` + btnRow(btns), () => bindRow(btns));
+    } else {
+      const btns = [{ t: 'Map', cls: 'alt', fn: () => { closeModal(); openMap(); } }, { t: 'Try Again', cls: 'gold', fn: () => { closeModal(); startBattle(m); } }];
+      showModal(`<div class="kick">The line broke</div><h2>Regroup and Try Again</h2><p>Tips: answer Scrolls early, because Light is your army. Mix Fighters in front with Slingers behind. Use the Ambush Zone and the special button in this mission.</p>` + btnRow(btns), () => bindRow(btns));
+    }
+  }, 700);
+}
+function updateHUD() {
+  if (!B) return; const b = B, m = b.m;
+  $('#lightNum').textContent = Math.floor(b.light); $('#lightFill').style.width = clamp(b.light, 0, 100) + '%';
+  let obj = '';
+  if (m.type === 'escape') obj = `${m.goal} Escape: ${Math.max(0, Math.ceil(m.duration - b.t))}s`;
+  else if (m.type === 'hold') obj = `${m.goal} Time left: ${Math.max(0, Math.ceil(m.duration - b.t))}s`;
+  else obj = `${m.goal} Enemy camp: ${Math.max(0, Math.round(b.be.hp / b.be.max * 100))}%`;
+  if (m.boss) obj += ' | ' + b.boss.map(x => x.name + (x.dead ? ' (defeated)' : '')).join(', ');
+  if (m.fires && !b.firesUsed && !b.gorgias) obj += ` | Decoy Fires before ${m.fires.deadline}s`;
+  $('#objective').textContent = obj;
+  document.querySelectorAll('#controls [data-u]').forEach(el => { el.disabled = b.light < UT[el.dataset.u].cost || b.over; el.querySelector('.cd').style.width = (b.deployCd > 0 ? b.deployCd / .45 * 100 : 0) + '%'; });
+  const sb = $('#bScroll'); if (sb) { sb.disabled = b.scrollCd > 0 || b.over; sb.querySelector('.cd').style.width = (b.scrollCd > 0 ? b.scrollCd / 6 * 100 : 0) + '%'; sb.querySelector('small').textContent = b.scrollCd > 0 ? Math.ceil(b.scrollCd) + 's' : 'Answer for Light'; }
+  const fb = $('#bFires'); if (fb) fb.disabled = b.firesUsed || b.light < m.fires.cost || b.over;
+}
+function renderBattle() {
+  if (!ctxB || !B) return; const c = ctxB, b = B, m = b.m;
+  c.setTransform(dprS, 0, 0, dprS, 0, 0); c.save();
+  if (FX.shake > 0 && !SETTINGS.reduce) c.translate((Math.random() - .5) * FX.shake, (Math.random() - .5) * FX.shake);
+  drawScene(c, m.id, G.t, { cam: b.cam, light: b.lightLevel });
+  const srcs = [{ x: 95, y: 540, r: 150 + b.lightLevel * 190, a: .5 + b.lightLevel * .3 }];
+  if (b.be) srcs.push({ x: b.be.x - 8, y: 520, r: 120, a: .4, c: '255,120,70' });
+  if (ART.used) {
+    if (m.scene === 'caves') srcs.push({ x: artX(938 / 1376), y: artY(335 / 768), r: 120, a: .5 });
+    if (m.scene === 'camp' || m.scene === 'fort') for (let i = 0; i < 9; i++) srcs.push({ x: 780 + i * 56, y: 500 - (i % 3) * 18, r: 56, a: .35, c: '255,130,60' });
+  } else {
+  if (m.scene === 'caves') srcs.push({ x: 1130, y: 480, r: 130, a: .5 });
+  if (m.scene === 'camp') for (let i = 0; i < 9; i++) srcs.push({ x: 770 + i * 58, y: 540 - (i % 3) * 14, r: 58, a: .4, c: '255,130,60' });
+  if (m.scene === 'village') for (let i = 0; i < 5; i++) srcs.push({ x: 150 + i * 240, y: 520, r: 60, a: .3 });
+  if (m.scene === 'fort') srcs.push({ x: 273, y: 358, r: 90, a: .4 });
+  }
+  drawLight(c, G.t, b.lightLevel, srcs);
+  if (m.zone) { const z = m.zone, p = .12 + .06 * Math.sin(G.t * 2.4); c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createLinearGradient(0, 430, 0, 680); g.addColorStop(0, 'rgba(255,200,90,0)'); g.addColorStop(1, `rgba(255,200,90,${p * 1.6})`); c.fillStyle = g; c.fillRect(z.x0, 430, z.x1 - z.x0, 250); c.restore(); c.fillStyle = 'rgba(255,225,150,.75)'; c.fillRect(z.x0, 560, 2, 120); c.fillRect(z.x1, 560, 2, 120); c.font = '700 15px "Atkinson Hyperlegible",Verdana,sans-serif'; c.textAlign = 'center'; c.lineWidth = 3; c.strokeStyle = 'rgba(0,0,0,.6)'; c.strokeText(z.name + ' (+' + Math.round((z.mult - 1) * 100) + '% strength)', (z.x0 + z.x1) / 2, 548); c.fillStyle = '#ffe9b0'; c.fillText(z.name + ' (+' + Math.round((z.mult - 1) * 100) + '% strength)', (z.x0 + z.x1) / 2, 548); }
+  drawCamp(c, b.bj.x, 'J', b.bj.hp, b.bj.max, G.t, m.type === 'escape' ? 'Our camp' : 'Our camp');
+  if (b.be) drawCamp(c, b.be.x, 'E', b.be.hp, b.be.max, G.t, m.id === 2 ? 'Greek outpost' : 'Greek camp');
+  const sorted = b.units.slice().sort((a, d) => a.y - d.y);
+  sorted.forEach(u => { if (u.hp <= 0) { c.globalAlpha = clamp(1 - u.dead / .6, 0, 1); } drawUnit(c, u, G.t); c.globalAlpha = 1; });
+  drawForeground(c, m.id, G.t, b.cam);
+  drawFX(c);
+  if (b.awayT > 0) { c.fillStyle = 'rgba(255,200,90,.1)'; c.fillRect(0, 0, W, H); }
+  if (m.duration) { const w = 360, x = (W - w) / 2, f = clamp(b.t / m.duration, 0, 1); c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(x - 2, 14, w + 4, 14); c.fillStyle = m.type === 'hold' ? '#7fb8ff' : '#ffd27a'; c.fillRect(x, 16, w * f, 10); c.font = '700 14px "Atkinson Hyperlegible",Verdana,sans-serif'; c.textAlign = 'center'; c.fillStyle = '#fff'; c.fillText(m.type === 'hold' ? 'Hold the line' : 'Escape to the hills', W / 2, 46); }
+  if (G.paused) { c.fillStyle = 'rgba(0,0,10,.5)'; c.fillRect(0, 0, W, H); c.font = '700 64px Cinzel,Georgia,serif'; c.textAlign = 'center'; c.fillStyle = '#ffd98a'; c.fillText('Paused', W / 2, H / 2); }
+  c.restore();
+}
+
+/* ===== MAP, MISSIONS ===== */
+function startMission(id) {
+  if (id === 6) return startTemple(); if (id === 7) return startEpilogue(); if (id === 'bonus') return startChanukiah(); if (id === 0) return startPrologue(0);
+  const m = MISSIONS.find(x => x.id === id);
+  const brief = () => storyCard({ kicker: 'Mission ' + m.id, title: m.name + ': ' + m.sub, date: m.date, paras: m.brief, src: m.src }, [{ t: 'Map', cls: 'alt', fn: () => { closeModal(); openMap(); } }, { t: 'Begin', cls: 'gold', fn: () => { closeModal(); startBattle(m); } }]);
+  if (id === 2) decisionCard(brief); else brief();
+}
+function decisionCard(next) {
+  const d = DECISION; let h = cardHTML(d) + '<div class="opts">' + d.options.map((o, i) => `<button class="opt" data-i="${i}"><span class="k">${'ABC'[i]}</span><span>${esc(o.t)}</span></button>`).join('') + '</div><div id="qx"></div>' + btnRow([{ t: 'Skip', cls: 'alt', fn: () => { } }]);
+  showModal(h, m => {
+    m.querySelector('[data-b]').addEventListener('click', () => { sfx('click'); closeModal(); next(); });
+    m.querySelectorAll('.opt').forEach(btn => btn.addEventListener('click', () => {
+      const o = d.options[+btn.dataset.i]; sfx(o.ok ? 'correct' : 'wrong'); btn.classList.add(o.ok ? 'right' : 'wrong');
+      if (o.ok) { m.querySelectorAll('.opt').forEach(b => b.disabled = true); $('#qx').innerHTML = `<div class="explain"><div class="verdict ok">Correct.</div>${esc(o.fb)}<div class="src">Sources: ${esc(d.src)}</div></div><div class="row"><button class="btn gold" id="dgo">Continue</button></div>`; $('#dgo').addEventListener('click', () => { closeModal(); next(); }); }
+      else { btn.disabled = true; $('#qx').innerHTML = `<div class="explain"><div class="verdict no">Not what happened.</div>${esc(o.fb)} Choose again.</div>`; }
+    }));
+  });
+}
+function startPrologue(i) {
+  const c = PROLOGUE[i], last = i === PROLOGUE.length - 1;
+  storyCard(c, [{ t: 'Map', cls: 'alt', fn: () => { closeModal(); openMap(); } }, { t: last ? 'Warm-up Scrolls' : 'Next', cls: 'gold', fn: () => { closeModal(); if (last) warmup(0, 0); else startPrologue(i + 1); } }]);
+}
+function warmup(n, good) {
+  if (n >= 3) { const btns = [{ t: 'Begin Mission 1', cls: 'gold', fn: () => { closeModal(); startMission(1); } }, { t: 'Map', cls: 'alt', fn: () => { closeModal(); openMap(); } }]; SAVE.done[0] = Math.max(SAVE.done[0] || 0, good >= 3 ? 3 : good >= 2 ? 2 : 1); persist(); showModal(`<div class="kick">Prologue complete</div><h2>${good} of 3 right</h2><p>The light is dim, but a family in Modi'in is about to say no.</p>` + btnRow(btns), () => bindRow(btns)); return; }
+  askQuestion(['pro'], r => warmup(n + 1, good + (r.ok ? 1 : 0)), { label: 'Warm-up ' + (n + 1) + ' of 3', noReward: true });
+}
+function openMap() {
+  show('map'); const d = SAVE.done, tm = SETTINGS.teacher;
+  const nodes = [
+    { id: 0, num: 'Prologue', name: 'The Light Grows Dim', sub: 'Greek rule and the decrees', date: '3586 to 3594', lock: false },
+    ...MISSIONS.map(m => ({ id: m.id, num: 'Mission ' + m.id, name: m.name, sub: m.sub, date: m.date.replace(/\(.*\)/, ''), lock: m.id > 1 && !d[m.id - 1] })),
+    { id: 6, num: 'Mission 6', name: 'Yerushalayim', sub: 'Cleanse, rebuild, relight', date: '3597 (164 BCE)', lock: !d[5] },
+    { id: 7, num: 'Mission 7', name: 'Epilogue', sub: 'Twenty-five more years', date: '3597 to 3698', lock: !d[6] },
+    { id: 'bonus', num: 'Bonus', name: 'Light the Chanukiah', sub: 'Do it the right way', date: 'Today', lock: !d[6] }
+  ];
+  $('#mapgrid').innerHTML = nodes.map(n => { const dis = n.lock && !tm; const st = typeof n.id === 'number' ? (d[n.id] || 0) : (d.bonus || 0); return `<button class="node" data-id="${n.id}" ${dis ? 'disabled' : ''}><span class="num">${esc(n.num)}</span><h3>${esc(n.name)}</h3><span class="sub">${esc(n.sub)}</span><span class="date">${esc(n.date)}</span>${dis ? '<span class="date">Locked: finish the one before it</span>' : STARS_SVG(st)}</button>`; }).join('');
+  $('#maplegend').textContent = 'Dates show the Hebrew year first (3761 minus the Hebrew year gives the BCE year). Stars: win, hold your camp, and answer Scrolls well.' + (tm ? ' Teacher mode is on: all missions are open.' : '');
+  document.querySelectorAll('#mapgrid .node').forEach(el => el.addEventListener('click', () => { sfx('click'); const id = el.dataset.id; startMission(id === 'bonus' ? 'bonus' : +id); }));
+}
+
+/* ===== MISSION 6: THE TEMPLE ===== */
+const TEMPLE_BRIEF = { kicker: 'Mission 6', title: 'Yerushalayim: The Rededication', date: '3597 (164 BCE), 25 Kislev', paras: [
+  'The Greeks are driven back. Yehudah and his men go up to the Bais Hamikdash. Josephus writes that Yehudah purified the Temple, built a new altar of uncut stones, and had new vessels made, including the candlestick.',
+  'The Talmud adds the story of the oil: the Greeks defiled all the oils, but one jar was found with the seal of the Kohen Gadol, enough for one day. It burned for eight.',
+  'YOUR GOAL: No fighting this time. Cleanse the courtyard, rebuild the altar, find the pure oil, and light the Menorah for eight days. Answer questions to light the way.'], src: [SRC.jos, SRC.talmud, SRC.alh] };
+const TSTEPS = ['Cleanse the courtyard: tap each pile of defilement and answer its question.', 'Rebuild the altar: place five uncut stones.', 'Find the pure oil: look for the jar with the seal of the Kohen Gadol.', 'Light the Menorah: each night brings a question.'];
+function startTemple() {
+  storyCard(TEMPLE_BRIEF, [{ t: 'Map', cls: 'alt', fn: () => { closeModal(); openMap(); } }, { t: 'Enter the Courtyard', cls: 'gold', fn: () => { closeModal(); beginTemple(); } }]);
+}
+function beginTemple() {
+  T = { step: 0, cleared: 0, stones: 0, night: 0, asked: 0, ok: 0, seal: Math.floor(Math.random() * 6), opened: [], lit: false, glow: 0, ctx: null };
+  show('temple'); music('briefing'); G.tl = .12; renderTemple();
+}
+const CUPS = [[548, 205], [592, 205], [636, 205], [685, 195], [739, 205], [783, 205], [826, 205]].map(p => [p[0] / 1376, p[1] / 768]);
+const PILES = [[20, 74], [36, 80], [52, 73], [68, 80], [82, 74]];
+const JARX = [20, 32, 44, 56, 68, 80];
+const MENORAH_SVG = `<svg viewBox="0 0 400 360" style="position:absolute;left:30%;top:14%;width:40%"><defs><radialGradient id="mg"><stop offset="0" stop-color="#ffe08a" stop-opacity=".9"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient></defs>
+<g id="mflames" style="opacity:0">${[0, 1, 2, 3, 4, 5, 6].map(i => { const x = 40 + i * 53; return `<circle class="glowc" cx="${x}" cy="62" r="46" fill="url(#mg)"/><g class="flame"><path d="M${x} 28 C${x + 12} 46 ${x + 10} 60 ${x} 66 C${x - 10} 60 ${x - 12} 46 ${x} 28Z" fill="#ffd25a"/><path d="M${x} 44 C${x + 5} 52 ${x + 4} 60 ${x} 63 C${x - 4} 60 ${x - 5} 52 ${x} 44Z" fill="#fff4c4"/></g>`; }).join('')}</g>
+<g fill="none" stroke="#d9a23a" stroke-width="10" stroke-linecap="round"><path d="M200 330 V86"/><path d="M200 250 C120 250 93 190 93 90"/><path d="M200 250 C280 250 307 190 307 90"/><path d="M200 210 C150 210 146 150 146 90" stroke-width="9"/><path d="M200 210 C250 210 254 150 254 90" stroke-width="9"/><path d="M200 175 C175 175 40 190 40 90"/><path d="M200 175 C225 175 360 190 360 90"/></g>
+<g fill="#d9a23a">${[0, 1, 2, 3, 4, 5, 6].map(i => `<rect x="${40 + i * 53 - 13}" y="66" width="26" height="14" rx="3"/>`).join('')}<rect x="150" y="326" width="100" height="22" rx="6"/></g></svg>`;
+function renderTemple() {
+  const sc = $('#tScene'), t = T; $('#tTitle').textContent = 'Mission 6: Yerushalayim'; let txt = TSTEPS[Math.min(t.step, 3)];
+  if (t.step === 0) txt += ` (${t.cleared} of 5)`; if (t.step === 1) txt += ` (${t.stones} of 5)`; if (t.step === 3) txt = `Night ${Math.max(1, t.night + (t.lit && t.night < 8 ? 1 : 0))} of 8. ` + (t.night === 0 ? 'Pour the pure oil and light the Menorah.' : t.night < 8 ? 'Answer to keep the lights burning.' : 'Eight nights!');
+  $('#tText').textContent = txt;
+  let h = '<canvas id="tcv" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true"></canvas>';
+  if (t.step === 0) h += PILES.map((p, i) => `<button class="pile ${t.cleared > i ? 'gone' : ''}" data-i="${i}" style="left:${p[0]}%;top:${p[1]}%" aria-label="Pile of defilement ${i + 1}"><svg viewBox="0 0 140 100"><ellipse cx="70" cy="86" rx="62" ry="10" fill="rgba(0,0,0,.45)"/><path d="M12 86 L36 44 L52 60 L74 26 L94 56 L112 40 L130 86Z" fill="#3a3347"/><path d="M30 86 L52 56 L70 70 L90 50 L112 86Z" fill="#2a2434"/><g fill="rgba(170,90,210,.55)"><circle class="glowc" cx="60" cy="40" r="18"/><circle class="glowc" cx="92" cy="50" r="14"/></g></svg></button>`).join('');
+  if (t.step === 1) h += `<svg viewBox="0 0 400 200" style="position:absolute;left:30%;top:46%;width:40%"><g fill="#8a826f" stroke="#4a443a" stroke-width="3">${[0, 1, 2, 3, 4].map(i => { const row = i < 3 ? 0 : 1, col = i < 3 ? i : i - 3; const x = row ? 105 + col * 100 : 55 + col * 100; return `<rect x="${x}" y="${row ? 70 : 120}" width="${row ? 90 : 90}" height="48" rx="6" style="opacity:${t.stones > i ? 1 : .12}"/>`; }).join('')}</g></svg><button class="btn gold" id="placeStone" style="position:absolute;left:50%;bottom:6%;transform:translateX(-50%)">Place a stone (${t.stones} of 5)</button>`;
+  if (t.step === 2) h += JARX.map((x, i) => { const op = t.opened.includes(i), seal = t.seal === i && op; return `<button class="jar ${op ? 'opened' : ''} ${seal ? 'seal' : ''}" data-i="${i}" style="left:${x}%;top:58%" aria-label="Jar ${i + 1}"><svg viewBox="0 0 80 100"><path d="M24 14 H56 V26 C74 34 74 76 58 90 H22 C6 76 6 34 24 26Z" fill="${op ? '#6a5a44' : '#a8693a'}" stroke="#4a2c14" stroke-width="3"/><rect x="22" y="8" width="36" height="10" rx="3" fill="#7a4a24"/>${seal ? '<circle cx="40" cy="46" r="11" fill="#ffd25a" stroke="#8a5a10" stroke-width="2.5"/><path d="M40 38 V54 M32 46 H48" stroke="#8a5a10" stroke-width="2.5"/>' : ''}${op && !seal ? '<path d="M28 40 L52 70 M52 40 L28 70" stroke="#2a2018" stroke-width="3"/>' : ''}</svg></button>`; }).join('') + '<div style="position:absolute;left:12%;right:12%;top:72%;height:6px;background:#4a3320;border-radius:3px"></div><div id="jmsg" style="position:absolute;left:10%;right:10%;bottom:8%;text-align:center;font-weight:700;color:#ffe9b0;text-shadow:0 1px 6px #000">Click a jar to check its seal.</div>';
+  if (t.step === 3) h += (ART.img['bg-finale'] ? '' : MENORAH_SVG) + `<div style="position:absolute;left:0;right:0;bottom:6%;display:flex;flex-direction:column;align-items:center;gap:8px"><div id="days" style="display:flex;gap:6px">${[1, 2, 3, 4, 5, 6, 7, 8].map(i => `<span style="width:16px;height:16px;border-radius:50%;border:2px solid #ffd98a;background:${t.night >= i ? '#ffd98a' : 'transparent'};box-shadow:${t.night >= i ? '0 0 10px #ffc861' : 'none'}"></span>`).join('')}</div><button class="btn gold" id="nextNight">${t.night === 0 ? 'Pour the oil and light the Menorah' : t.night < 8 ? 'Night ' + (t.night + 1) + ': answer the question' : 'Finish'}</button></div>`;
+  sc.innerHTML = h;
+  T.ctx = $('#tcv') ? initCanvas($('#tcv')) : null;
+  if (t.step === 3 && t.lit && $('#mflames')) $('#mflames').style.opacity = 1;
+  sc.querySelectorAll('.pile').forEach(el => el.addEventListener('click', () => { const i = +el.dataset.i; if (T.cleared > i || G.modal) return; sfx('click'); askQuestion(['tem', 'hol', 'alh', 'src'], r => { T.asked++; if (r.ok) { T.ok++; T.cleared++; el.classList.add('gone'); sfx('light'); T.glow = 1; G.tl = Math.min(.55, G.tl + .08); if (T.cleared >= 5) { T.step = 1; setTimeout(renderTemple, 700); toast_t('The courtyard is clean. Now the altar.'); } else renderTemple(); } else { toast_t('The defilement remains. Tap a pile to try a new question.'); } }, { label: 'Cleanse the courtyard', noReward: true }); }));
+  const ps = $('#placeStone'); if (ps) ps.addEventListener('click', () => { T.stones++; sfx('block'); spark(0, 0, 0); if (T.stones >= 5) { T.step = 2; G.tl = .65; toast_t('Josephus: a new altar of uncut stones. Now find the pure oil.'); setTimeout(renderTemple, 600); renderTemple(); } else renderTemple(); });
+  sc.querySelectorAll('.jar').forEach(el => el.addEventListener('click', () => { const i = +el.dataset.i; if (T.opened.includes(i)) return; T.opened.push(i); sfx('oil'); if (i === T.seal) { T.step = 3; G.tl = .7; storyCard({ kicker: 'Found', title: 'One sealed jar', date: '', paras: ['It has the seal of the Kohen Gadol. The Talmud says there was only enough oil for one day.'], src: [SRC.talmud] }, [{ t: 'Continue', cls: 'gold', fn: () => { closeModal(); renderTemple(); } }]); } else { renderTemple(); const jm = $('#jmsg'); if (jm) jm.textContent = 'The seal is broken. The Greeks defiled this oil.'; } }));
+  const nn = $('#nextNight'); if (nn) nn.addEventListener('click', () => nextNight());
+}
+function toast_t(msg) { const el = $('#tText'); el.textContent = msg; }
+function nextNight() {
+  if (T.night >= 8) return finishTemple();
+  const go = ok => { T.night++; T.lit = true; T.glow = 1; G.tl = Math.min(.95, .7 + T.night * .03); sfx(T.night === 1 ? 'oil' : 'light'); if (T.night === 1) sfx('horn'); renderTemple(); };
+  if (T.night === 0) return go(true);
+  askQuestion(['tem', 'hol', 'alh', 'src'], r => { T.asked++; if (r.ok) T.ok++; go(r.ok); }, { label: 'Night ' + (T.night + 1) + ' of 8', noReward: true });
+}
+function finishTemple() {
+  const acc = T.asked ? T.ok / T.asked : 1, stars = acc >= .8 ? 3 : acc >= .5 ? 2 : 1; SAVE.done[6] = Math.max(SAVE.done[6] || 0, stars); persist();
+  sfx('win'); music('finale');
+  const btns = [{ t: 'Map', cls: 'alt', fn: () => { closeModal(); openMap(); } }, { t: 'Next: Epilogue', cls: 'gold', fn: () => { closeModal(); startMission(7); } }];
+  showModal(`<div class="kick">Mission 6 complete</div><h2>Yerushalayim: What Really Happened</h2><div class="date">${STARS_SVG(stars)} &nbsp; ${T.ok} of ${T.asked} right</div><ul>
+<li>Josephus: Yehudah purified the Temple, built a new altar of uncut stones, and made new vessels. On the 25th of Kislev, exactly three years after its worship was profaned, the lamps were lit again. He kept the festival for eight days (Josephus 12.7.6 and 12.7.7).</li>
+<li>Josephus says the festival is called Lights, and gives his own reason: the liberty came beyond their hopes.</li>
+<li>The Talmud teaches that the Greeks defiled all the oils, that one sealed jar was found, enough for one day, and that a miracle let it burn for eight. The next year the Sages established these days with Hallel and thanksgiving (Shabbos 21b).</li>
+<li>Al HaNissim thanks G-d for delivering the strong into the hands of the weak, the many into the hands of the few, and the impure into the hands of the pure.</li></ul>
+<h3>What the game simplified</h3><p>Cleansing, finding the jar and lighting the Temple Menorah are shown as quick tasks. The Menorah in the Bais Hamikdash had seven branches. Today we light an eight-branched chanukiah.</p><div class="src">Sources: ${esc([SRC.jos, SRC.talmud, SRC.alh].join('; '))}</div>` + btnRow(btns), () => bindRow(btns));
+}
+function initCanvas(cv) { const d = Math.min(window.devicePixelRatio || 1, 1.5); cv.width = W * d; cv.height = H * d; const c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); return c; }
+
+/* ===== MISSION 7: EPILOGUE TIMELINE ===== */
+let EP = null;
+const EPI_BRIEF = { kicker: 'Mission 7', title: 'Epilogue: Twenty-Five More Years', date: '3597 to 3698 (164 to 63 BCE)', paras: ['The rededication was not the end. The fighting continued, Yehudah fell in battle, and his brothers carried on until the Jewish people won independence. Later, Rome arrived.', 'YOUR GOAL: Put six events from this story in the order they happened. Tap the earliest first.'], src: [SRC.jos, SRC.chabad] };
+function startEpilogue() { storyCard(EPI_BRIEF, [{ t: 'Map', cls: 'alt', fn: () => { closeModal(); openMap(); } }, { t: 'Begin', cls: 'gold', fn: () => { closeModal(); beginEpi(); } }]); }
+function beginEpi() {
+  EP = { next: 0, miss: 0, order: TIMELINE.map((_, i) => i).sort(() => Math.random() - .5) }; show('epi'); renderEpi();
+}
+function renderEpi() {
+  $('#epiCards').innerHTML = EP.order.map(i => { const e = TIMELINE[i], placed = i < EP.next; return `<button class="tcard ${placed ? 'placed' : ''}" data-i="${i}" ${placed ? 'disabled' : ''}><b>${esc(e.title)}</b><small>${esc(e.txt)}</small></button>`; }).join('');
+  $('#epiSlots').innerHTML = TIMELINE.map((e, i) => i < EP.next ? `<div class="slot filled"><span class="yr">${e.heb} (${e.bce} BCE)</span><span><b>${esc(e.title)}</b><br><small>${esc(e.txt)} Source: ${esc(e.src)}</small></span></div>` : `<div class="slot">${i + 1}. ?</div>`).join('');
+  document.querySelectorAll('#epiCards .tcard').forEach(el => el.addEventListener('click', () => {
+    const i = +el.dataset.i; if (i === EP.next) { EP.next++; sfx('correct'); renderEpi(); $('#epiText').textContent = 'Right! Which came next?'; if (EP.next >= TIMELINE.length) finishEpi(); }
+    else { EP.miss++; sfx('wrong'); el.classList.add('shake'); setTimeout(() => el.classList.remove('shake'), 350); $('#epiText').textContent = 'Not yet. Think about which event had to come first.'; }
+  }));
+}
+function finishEpi() {
+  const stars = EP.miss <= 1 ? 3 : EP.miss <= 4 ? 2 : 1; SAVE.done[7] = Math.max(SAVE.done[7] || 0, stars); persist(); sfx('win'); music('finale');
+  const btns = [{ t: 'Map', cls: 'alt', fn: () => { closeModal(); openMap(); } }, { t: 'Bonus: Light the Chanukiah', cls: 'gold', fn: () => { closeModal(); startChanukiah(); } }];
+  setTimeout(() => showModal(`<div class="kick">The story is told</div><h2>Chag Chanukah Sameach!</h2><div class="date">${STARS_SVG(stars)}</div><p>From a family in Modi'in to a rededicated Temple, a small light pushed back a great darkness. The Hebrew year comes first, and the years above are the commonly accepted dates, with Josephus as the source for most of them.</p><p>You answered ${SAVE.correct} of ${SAVE.asked} questions correctly in this game.</p><div class="src">Sources: ${esc([SRC.jos, SRC.chabad].join('; '))}</div>` + btnRow(btns), () => bindRow(btns)), 600);
+}
+
+/* ===== BONUS: LIGHT THE CHANUKIAH ===== */
+let CH = null;
+function startChanukiah() { show('chan'); CH = { night: 1, lit: [], miss: 0 }; renderChan(); }
+function chanSeq(n) { const s = ['s']; for (let i = 8 - n; i < 8; i++) s.push(i); return s; }
+function renderChan() {
+  const n = CH.night, seq = chanSeq(n);
+  $('#cNights').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8].map(i => `<button class="btn small ${i === n ? 'gold' : 'ghost'}" data-n="${i}">${i}</button>`).join('');
+  $('#cText').textContent = CH.lit.length >= seq.length ? `Night ${n} is lit. Choose another night, or finish all eight.` : `Night ${n}: light the shamash first, then the newest candle on the left and move right.`;
+  const pos = i => 90 + i * 85;
+  let svg = `<svg viewBox="0 0 800 450" style="position:absolute;inset:0;width:100%;height:100%"><defs><radialGradient id="cg"><stop offset="0" stop-color="#ffe08a" stop-opacity=".85"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient></defs><rect x="0" y="360" width="800" height="90" fill="#1a1020"/>`;
+  svg += '<path d="M80 330 H720 M400 330 V380 M330 380 H470" stroke="#d9a23a" stroke-width="12" stroke-linecap="round" fill="none"/>';
+  const cand = (key, x, y, present) => { const lit = CH.lit.includes(key); if (!present) return `<g data-k="${key}" tabindex="0" role="button" aria-label="Empty holder"><rect x="${x - 18}" y="${y}" width="36" height="12" rx="3" fill="#d9a23a"/></g>`; return `<g data-k="${key}" tabindex="0" role="button" aria-label="${key === 's' ? 'Shamash' : 'Candle ' + (key + 1)}" style="cursor:pointer"><rect x="${x - 18}" y="${y}" width="36" height="12" rx="3" fill="#d9a23a"/><rect x="${x - 7}" y="${y - 72}" width="14" height="72" rx="3" fill="${key === 's' ? '#e8d9b0' : '#6aaee8'}" stroke="#2a2018" stroke-width="2"/>${lit ? `<circle class="glowc" cx="${x}" cy="${y - 92}" r="46" fill="url(#cg)"/><g class="flame"><path d="M${x} ${y - 114} C${x + 11} ${y - 96} ${x + 9} ${y - 82} ${x} ${y - 76} C${x - 9} ${y - 82} ${x - 11} ${y - 96} ${x} ${y - 114}Z" fill="#ffd25a"/><path d="M${x} ${y - 98} C${x + 4} ${y - 90} ${x + 3} ${y - 84} ${x} ${y - 81} C${x - 3} ${y - 84} ${x - 4} ${y - 90} ${x} ${y - 98}Z" fill="#fff4c4"/></g>` : ''}</g>`; };
+  svg += cand('s', 400, 250, true); for (let i = 0; i < 8; i++) svg += cand(i, pos(i) + 20, 330, i >= 8 - n);
+  svg += '</svg><div id="cmsg" style="position:absolute;left:5%;right:5%;bottom:3%;text-align:center;font-weight:700;color:#ffe9b0;text-shadow:0 1px 6px #000"></div>';
+  $('#cScene').innerHTML = svg;
+  document.querySelectorAll('#cNights [data-n]').forEach(b => b.addEventListener('click', () => { CH.night = +b.dataset.n; CH.lit = []; sfx('click'); renderChan(); }));
+  const act = el => { const kRaw = el.getAttribute('data-k'), k = kRaw === 's' ? 's' : +kRaw; chanClick(k); };
+  document.querySelectorAll('#cScene [data-k]').forEach(el => { el.addEventListener('click', () => act(el)); el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(el); } }); });
+}
+function chanClick(k) {
+  const n = CH.night, seq = chanSeq(n), want = seq[CH.lit.length], msg = $('#cmsg'); if (CH.lit.length >= seq.length) return;
+  if (k === want) { CH.lit.push(k); sfx('light'); spark(0, 0, 0); renderChan(); const m2 = $('#cmsg'); if (CH.lit.length >= seq.length) { sfx('correct'); m2.textContent = `Night ${n} is lit. ${n === 1 ? 'We say three blessings tonight.' : 'We say two blessings tonight.'} The lights are for publicizing the miracle.`; if (n === 8) { SAVE.done.bonus = 3; persist(); } } else { m2.textContent = 'Good. Next candle.'; } }
+  else { CH.miss++; sfx('wrong'); let t = 'Not yet. '; if (CH.lit.length === 0) t += 'Light the shamash first, the helper candle.'; else if (typeof k !== 'number' || k < 8 - n) t += 'That holder is empty tonight.'; else t += 'Light the newest candle first, which is the one on the left, then move to the right.'; msg.textContent = t; }
+}
+
+/* ===== SETTINGS, ABOUT ===== */
+function openSettings() {
+  const s = SETTINGS, loaded = Object.keys(AU.raw).sort();
+  showModal(`<div class="settings"><div class="kick">Settings</div><h2>Sound and Settings</h2>
+<label>Master volume <input type="range" id="sM" min="0" max="1" step=".05" value="${s.master}"></label>
+<label>Music <input type="range" id="sMu" min="0" max="1" step=".05" value="${s.music}"></label>
+<label>Sound effects <input type="range" id="sS" min="0" max="1" step=".05" value="${s.sfx}"></label>
+<label>Mute all <input type="checkbox" id="sMute" ${s.muted ? 'checked' : ''}></label>
+<label>Reduce motion (no shaking, fewer sparks) <input type="checkbox" id="sRed" ${s.reduce ? 'checked' : ''}></label>
+<label>Teacher mode: open every mission <input type="checkbox" id="sTea" ${s.teacher ? 'checked' : ''}></label>
+<h3>Your own music and sound effects</h3><p style="font-size:.9rem">The game makes its own sounds. To use real recordings or your Suno tracks, choose files named exactly like <b>music-title</b>, <b>music-battle</b>, <b>sfx-clash</b> and so on (MP3, WAV or OGG). They are kept on this device.</p>
+<input type="file" id="sFiles" accept="audio/*" multiple><div class="filelist" id="sList">${loaded.length ? 'Loaded: ' + loaded.join(', ') : 'No files loaded.'}</div>
+<p class="filelist">Names it knows: ${esc(ALLKEYS.join(', '))}</p>
+<div class="row"><button class="btn alt" id="sClear">Remove loaded files</button><button class="btn alt" id="sReset">Reset progress</button><button class="btn gold" id="sDone">Done</button></div></div>`, m => {
+    const upd = () => { s.master = +$('#sM').value; s.music = +$('#sMu').value; s.sfx = +$('#sS').value; s.muted = $('#sMute').checked; s.reduce = $('#sRed').checked; s.teacher = $('#sTea').checked; saveSettings(); applyVolumes(); };
+    ['#sM', '#sMu', '#sS', '#sMute', '#sRed', '#sTea'].forEach(id => $(id).addEventListener('input', upd));
+    $('#sFiles').addEventListener('change', async e => { const r = await loadAudioFiles(Array.from(e.target.files)); $('#sList').textContent = `Loaded ${r.ok.length}: ${r.ok.join(', ') || 'none'}.` + (r.skipped.length ? ` Skipped (name not recognized): ${r.skipped.join(', ')}.` : '') + (r.bad.length ? ` Could not read: ${r.bad.join(', ')}.` : ''); });
+    $('#sClear').addEventListener('click', async () => { for (const k of Object.keys(AU.raw)) await idbDel(k); AU.raw = {}; AU.buf = {}; $('#sList').textContent = 'No files loaded.'; AU.cur = null; music(AU.want); });
+    $('#sReset').addEventListener('click', () => { SAVE.done = {}; SAVE.asked = 0; SAVE.correct = 0; SAVE.seen = []; persist(); $('#sList').textContent = 'Progress reset.'; });
+    $('#sDone').addEventListener('click', () => { closeModal(); if (G.mode === 'map') openMap(); });
+  });
+}
+function openAbout() {
+  const btns = [{ t: 'Close', cls: 'gold', fn: closeModal }];
+  showModal(`<div class="kick">About</div><h2>Sources and Credits</h2><p>Every historical claim in this game is drawn from these sources, and each debrief names the one it uses.</p><ul>${Object.values(SRC).map(s => `<li>${esc(s)}</li>`).join('')}</ul><p>The Books of Maccabees are not used. Hebrew years appear first. Where the sources are silent or differ, the game says so.</p><h3>Review note</h3><p>This is a draft for teacher use. The briefings, the art and the rededication mission should be reviewed by Rabbi Hecht before students play.</p><h3>Credits</h3><p>Art, sounds and music in this version are generated by code in your browser. Credits for any audio files you load go in the credits list you keep for the class.</p>` + btnRow(btns), () => bindRow(btns));
+}
+
+/* ===== LOOP, INPUT, INIT ===== */
+let bgCtx = null, last = performance.now();
+function sizeBg() { const cv = $('#bg'), d = Math.min(window.devicePixelRatio || 1, 1.25); cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d); bgCtx = cv.getContext('2d'); bgCtx.d = d; }
+function renderBg() {
+  const c = bgCtx; if (!c) return; const sc = Math.max(innerWidth / W, innerHeight / H) * c.d, ox = (innerWidth * c.d - W * sc) / 2, oy = (innerHeight * c.d - H * sc) / 2;
+  c.setTransform(sc, 0, 0, sc, ox, oy); const key = G.mode === 'map' ? 'map' : (G.mode === 'chan' || G.mode === 'temple') ? 'temple' : 'title';
+  drawScene(c, key, G.t, { cam: Math.sin(G.t * .1) * .3, light: .35 });
+  if (key === 'map') { c.fillStyle = 'rgba(5,8,28,.66)'; c.fillRect(0, 0, W, H); } else if (key === 'temple') { c.fillStyle = 'rgba(5,8,28,.45)'; c.fillRect(0, 0, W, H); }
+  if (!ART.used) drawLight(c, G.t, .4, [{ x: 930, y: 340, r: 200, a: .35 }, { x: 640, y: 540, r: 300, a: .12 }]);
+  drawForeground(c, key, G.t, 0); if (G.mode !== 'epi' && key === 'title' && Math.random() < .3) ember(ART.used ? artX(.628) : 930, ART.used ? artY(.43) : 340, 1); drawFX(c);
+}
+function renderTemple2() {
+  if (!T || !T.ctx) return; const c = T.ctx; c.setTransform(c.canvas.width / W, 0, 0, c.canvas.height / H, 0, 0);
+  const hall = T.step >= 3; drawScene(c, hall ? 'fin' : 'temple', G.t, { cam: 0, light: G.tl }); const srcs = ART.used ? [] : [{ x: 330, y: 540, r: 130, a: .4 }, { x: 950, y: 540, r: 130, a: .4 }];
+  if (hall && ART.used) {
+    CUPS.forEach(f => { const x = artX(f[0]), y = artY(f[1]); if (T.lit) { const fl = SETTINGS.reduce ? 0 : Math.sin(G.t * 12 + x) * 2; glow(c, x, y - 14, 70 + T.night * 4, '255,200,90', .55 + T.glow * .15); const fr = ART.img['flame-' + (1 + (Math.floor(G.t * 8 + x * .07) % 3))]; if (fr && !SETTINGS.reduce) { const fh = 50 + fl, fw = fr.width * fh / fr.height; c.drawImage(fr, x - fw / 2, y - 2 - fh, fw, fh); } else if (fr) { const fh = 50, fw = fr.width * fh / fr.height; c.drawImage(fr, x - fw / 2, y - 2 - fh, fw, fh); } else { c.fillStyle = '#ffd25a'; c.beginPath(); c.moveTo(x, y - 40 - fl); c.bezierCurveTo(x + 10, y - 22, x + 8, y - 8, x, y - 3); c.bezierCurveTo(x - 8, y - 8, x - 10, y - 22, x, y - 40 - fl); c.fill(); c.fillStyle = '#fff4c4'; c.beginPath(); c.ellipse(x, y - 12, 3.2, 8, 0, 0, 6.283); c.fill(); } } });
+  } else if (T.step >= 3 && T.lit) srcs.push({ x: 640, y: 330, r: 330 + T.night * 18, a: .7 + T.glow * .2 });
+  drawLight(c, G.t, G.tl, srcs); drawForeground(c, 'temple', G.t, 0); drawFX(c);
+  if (T.lit && Math.random() < .5) ember(hall && ART.used ? artX(.5) + (Math.random() - .5) * 200 : 640 + (Math.random() - .5) * 200, hall && ART.used ? artY(.26) : 300, 1);
+}
+let frameErrs = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  try {
+    const dt = Math.min(.05, (now - last) / 1000) || 0; last = now; G.t += dt;
+    const run = G.mode === 'battle' && !G.paused && !G.modal;
+    if (run) { stepBattle(dt); stepFX(dt); } else if (G.mode !== 'battle') stepFX(dt);
+    if (T) T.glow = Math.max(0, T.glow - dt);
+    if (G.mode === 'battle') { renderBattle(); if (((G.t * 10) | 0) % 2 === 0) updateHUD(); } else if (G.mode === 'temple') { renderBg(); renderTemple2(); } else renderBg();
+  } catch (e) { if (frameErrs++ < 5) console.error('frame error', e && e.message, e && e.stack); }
+}
+function init() {
+  sizeBg(); addEventListener('resize', sizeBg);
+  $('#bPlay').addEventListener('click', () => { auInit(); sfx('click'); startPrologue(0); });
+  $('#bMap').addEventListener('click', () => { auInit(); sfx('click'); openMap(); });
+  $('#bSettings').addEventListener('click', () => { auInit(); openSettings(); });
+  $('#bAbout').addEventListener('click', () => { auInit(); openAbout(); });
+  $('#mapSettings').addEventListener('click', openSettings); $('#mapHome').addEventListener('click', () => show('title'));
+  $('#bPause').addEventListener('click', () => { G.paused = !G.paused; $('#bPause').textContent = G.paused ? 'Resume' : 'Pause'; });
+  $('#bQuit').addEventListener('click', () => { B = null; openMap(); }); $('#tQuit').addEventListener('click', () => { T = null; openMap(); }); $('#eQuit').addEventListener('click', openMap); $('#cQuit').addEventListener('click', openMap);
+  $('#controls').addEventListener('click', e => { const u = e.target.closest('[data-u]'); if (u) return deploy(u.dataset.u); if (e.target.closest('#bScroll')) return openScroll(); if (e.target.closest('#bFires')) return useFires(); });
+  addEventListener('keydown', e => {
+    if (e.target.matches('input')) return;
+    if (G.modal) { const k = +e.key; if (k >= 1 && k <= 4) { const o = document.querySelectorAll('#modal .opt')[k - 1]; if (o && !o.disabled) o.click(); } if (e.key === 'Enter') { const g = $('#qgo') || $('#dgo'); if (g) g.click(); } return; }
+    if (G.mode !== 'battle') return;
+    if (e.key === '1') deploy('fighter'); else if (e.key === '2') deploy('slinger'); else if (e.key === '3') deploy('scout'); else if (e.key === 'q' || e.key === 'Q') openScroll(); else if (e.key === 'f' || e.key === 'F') useFires(); else if (e.key === ' ') { e.preventDefault(); $('#bPause').click(); }
+  });
+  document.addEventListener('pointerdown', () => { if (AU.ctx || G.sim) return; auInit(); }, { once: true });
+  loadArt(); idbLoadAll(); show('title'); requestAnimationFrame(frame);
+}
+window.__G = { get T() { return T; }, renderTemple, MISSIONS, QS, SAVE, G, get B() { return B; }, startBattle, stepBattle, spawn, deploy, UT, SETTINGS, openMap, startMission, endBattle, askQuestion, TIMELINE, setSim(v) { G.sim = v; } };
+init();
+})();</script>
+
+</body>
+</html>
